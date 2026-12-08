@@ -18,6 +18,8 @@ Status: IN PROGRESS
 - T0.7 auth (NestJS): phone/email OTP (Redis HMAC, TTL, attempts, cooldown, quotas), JWT +
   rotating refresh with reuse detection, logout, /auth/me, PII HMAC+AES-GCM, consent row.
   Google sign-in BLOCKED (client ID, D-011)
+- T0.8 instrument master (BullMQ 08:00 IST + on start, upsert/deactivate), /health/feed
+  (Live/Delayed/Closed), /metrics, /instruments search, en/hi compliance copy + snapshot tests
 
 ## Next
 T0.1 skeleton/context/gate -> T0.2 Money+config -> T0.3 guards -> T0.4 mock provider ->
@@ -30,6 +32,6 @@ T0.5 DB/compose/CI -> T0.6 stream e2e -> T0.7 auth -> T0.8 instruments/health/lo
 - Confirm D-001 (goldens per milestone)
 
 ## Last gate output
-2026-12-08 T0.7: GREEN, 7 guards + build + 91 tests + 18 e2e (schema, stream, auth).
+2026-12-08 T0.8: GREEN, 7 guards + build + 96 tests + 26 e2e (schema, stream, auth, health, IM).
 
 ## Notes for next session

@@ -1,0 +1,8 @@
+{
+  "name": "@app/mobile",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Expo app (screens from M1, D-007). M0: i18n strings + compliance copy, guarded.",
+  "dependencies": { "@app/domain": "workspace:*" }
+}

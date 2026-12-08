@@ -1,4 +1,6 @@
-// Feature controllers/providers registered with the API module (instruments, health: T0.8).
+// Feature controllers/providers registered with the API module.
 import type { Provider, Type } from '@nestjs/common';
-export const extraControllers: Type[] = [];
+import { HealthController } from './health/health.controller.js';
+import { InstrumentsController } from './instruments/instruments.controller.js';
+export const extraControllers: Type[] = [HealthController, InstrumentsController];
 export const extraProviders: Provider[] = [];

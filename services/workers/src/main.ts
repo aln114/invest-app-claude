@@ -3,6 +3,7 @@ import { loadApp } from '@app/config';
 import { createLogger, createMetrics } from '@app/observability';
 import { MockProvider, SCENARIOS, type MarketDataProvider, type ReplaySpeed } from '@app/provider';
 import { Ingest } from './ingest.js';
+import { startInstrumentMasterScheduler } from './instrument-master.js';
 
 const log = createLogger('workers');
 const metrics = createMetrics('workers');
@@ -25,7 +26,8 @@ const { provider, clock } = makeProvider();
 loadApp(); // fail fast on bad config
 const ingest = new Ingest({ provider, redis, redisSub, log, metrics, pinned: HOME, ...(clock ? { marketClock: clock } : {}) });
 await ingest.start();
+const im = await startInstrumentMasterScheduler({ provider, redisUrl, log, databaseUrl: process.env.DATABASE_URL ?? 'postgres://app:app@localhost:5432/app' });
 
-const shutdown = async () => { await ingest.stop(); redis.disconnect(); redisSub.disconnect(); process.exit(0); };
+const shutdown = async () => { await ingest.stop(); await im.close(); redis.disconnect(); redisSub.disconnect(); process.exit(0); };
 process.on('SIGINT', () => { void shutdown(); });
 process.on('SIGTERM', () => { void shutdown(); });

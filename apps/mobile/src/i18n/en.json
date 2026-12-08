@@ -1,0 +1,17 @@
+{
+  "compliance.disclaimer": "Scores are generated from public data for educational purposes. This is not investment advice. Consult a SEBI-registered investment adviser before investing.",
+  "compliance.gmpLabel": "Unofficial, indicative only",
+  "compliance.taxEstimate": "Estimate, verify with your CA",
+  "score.label.top_scored": "Top-scored",
+  "score.label.strong_on": "Strong on {quality}",
+  "score.label.watch": "Watch",
+  "score.label.low_score": "Low score",
+  "score.partial": "based on {n} of 4 sub-scores",
+  "score.notEnoughData": "Not enough data",
+  "feed.live": "Live",
+  "feed.delayed": "Delayed",
+  "feed.closed": "Market closed",
+  "feed.staleWarning": "Prices may be delayed. Last update {asOf}.",
+  "quote.source": "Source: {source}, as of {asOf}",
+  "quote.syntheticBanner": "Demo data (synthetic replay). Not real prices."
+}

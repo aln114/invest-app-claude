@@ -93,3 +93,9 @@ cooldown, 5/hour per identifier, 20/hour per IP, access JWT 15 min (HS256), refr
 rotating with family revoke on reuse; logout/reuse revocation checked on every request. OTPs live
 only in Redis as keyed HMACs. Sign-in records DPDP consent against a notice version. | Longer
 sessions; stateless access tokens (revocation lag).
+
+D-022 | 2026-12-08 | Compliance snapshot tests before any screen exists. | apps/mobile/src/i18n
+holds en/hi copy for disclaimer, GMP label, tax label, score labels and feed states; tests assert
+the English text is verbatim from docs/COMPLIANCE.md / SPEC / DOMAIN and that Hindi has every key
+with matching placeholders. Hindi wording PENDING native review (with D-009). Screen-level
+snapshots are added per screen from M1. | Wait for M1.

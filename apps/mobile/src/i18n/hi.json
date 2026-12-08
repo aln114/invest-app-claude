@@ -1,0 +1,17 @@
+{
+  "compliance.disclaimer": "स्कोर सार्वजनिक डेटा से केवल शैक्षिक उद्देश्यों के लिए बनाए गए हैं। यह निवेश सलाह नहीं है। निवेश करने से पहले किसी सेबी-पंजीकृत निवेश सलाहकार से परामर्श लें।",
+  "compliance.gmpLabel": "अनौपचारिक, केवल सांकेतिक",
+  "compliance.taxEstimate": "अनुमान, अपने CA से पुष्टि करें",
+  "score.label.top_scored": "शीर्ष स्कोर",
+  "score.label.strong_on": "{quality} में मज़बूत",
+  "score.label.watch": "नज़र रखें",
+  "score.label.low_score": "कम स्कोर",
+  "score.partial": "4 में से {n} उप-स्कोर के आधार पर",
+  "score.notEnoughData": "पर्याप्त डेटा नहीं",
+  "feed.live": "लाइव",
+  "feed.delayed": "विलंबित",
+  "feed.closed": "बाज़ार बंद",
+  "feed.staleWarning": "कीमतों में देरी हो सकती है। अंतिम अपडेट {asOf}।",
+  "quote.source": "स्रोत: {source}, {asOf} तक",
+  "quote.syntheticBanner": "डेमो डेटा (सिंथेटिक रीप्ले)। असली कीमतें नहीं।"
+}
