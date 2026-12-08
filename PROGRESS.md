@@ -15,6 +15,9 @@ Status: IN PROGRESS
   docker-compose, Dockerfile, .env.example, CI workflow; schema-convention e2e tests
 - T0.6 stream path: Ingest (union of watched keys, cache+pubsub, reconnect gap fill, first-paint
   snapshot) -> Gateway (500 ms/symbol, batched, feed badge). e2e p95 tick-to-client ~250 ms @10x
+- T0.7 auth (NestJS): phone/email OTP (Redis HMAC, TTL, attempts, cooldown, quotas), JWT +
+  rotating refresh with reuse detection, logout, /auth/me, PII HMAC+AES-GCM, consent row.
+  Google sign-in BLOCKED (client ID, D-011)
 
 ## Next
 T0.1 skeleton/context/gate -> T0.2 Money+config -> T0.3 guards -> T0.4 mock provider ->
@@ -27,6 +30,6 @@ T0.5 DB/compose/CI -> T0.6 stream e2e -> T0.7 auth -> T0.8 instruments/health/lo
 - Confirm D-001 (goldens per milestone)
 
 ## Last gate output
-2026-12-08 T0.6: GREEN, 7 guards + build + 91 tests + 10 e2e (schema, stream).
+2026-12-08 T0.7: GREEN, 7 guards + build + 91 tests + 18 e2e (schema, stream, auth).
 
 ## Notes for next session

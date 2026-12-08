@@ -1,0 +1,14 @@
+schema: auth/v1
+versions:
+  - effective_from: 2026-01-01
+    source: "engineering default (D-021); security parameters, not market/tax/charge values"
+    value:
+      otp_digits: 6
+      otp_ttl_seconds: 300
+      otp_max_verify_attempts: 5
+      otp_resend_cooldown_seconds: 30
+      otp_max_requests_per_hour: 5
+      otp_max_requests_per_ip_per_hour: 20
+      access_token_ttl_seconds: 900
+      refresh_token_ttl_days: 30
+      consent_notice_version: "2026-12-v1"

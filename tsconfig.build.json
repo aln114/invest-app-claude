@@ -6,6 +6,7 @@
     { "path": "packages/observability" },
     { "path": "packages/provider" },
     { "path": "services/workers" },
-    { "path": "services/gateway" }
+    { "path": "services/gateway" },
+    { "path": "services/api" }
   ]
 }

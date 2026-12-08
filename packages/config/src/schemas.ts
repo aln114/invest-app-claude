@@ -51,3 +51,16 @@ export const scoreWeightsSchema = z.object({
 // every rate must be a decimal string. Values are supplied by a human only.
 export const taxSchema = z.record(z.unknown());
 export const chargesSchema = z.record(z.unknown());
+
+export const authSchema = z.object({
+  otp_digits: z.number().int().min(6).max(8),
+  otp_ttl_seconds: z.number().int().positive(),
+  otp_max_verify_attempts: z.number().int().positive(),
+  otp_resend_cooldown_seconds: z.number().int().positive(),
+  otp_max_requests_per_hour: z.number().int().positive(),
+  otp_max_requests_per_ip_per_hour: z.number().int().positive(),
+  access_token_ttl_seconds: z.number().int().positive(),
+  refresh_token_ttl_days: z.number().int().positive(),
+  consent_notice_version: z.string(),
+});
+export type AuthConfig = z.infer<typeof authSchema>;

@@ -86,3 +86,10 @@ D-020 | 2026-12-08 | Gateway throttle scope. | Per symbol globally (not per sock
 is flushed at most once per 500 ms to every subscriber; pending updates are coalesced to the
 newest. Newly watched symbols get an immediate snapshot from ingest. Max 200 keys/socket.
 Anonymous sockets allowed in M0 (public quotes; licensing per D-002/M7). | Per-socket throttles.
+
+D-021 | 2026-12-08 | OTP/JWT parameters (TTL, attempts, cooldown, quotas, token lifetimes) are
+not given. | config/auth.yaml (versioned): 6-digit OTP, 5 min TTL, 5 attempts, 30 s resend
+cooldown, 5/hour per identifier, 20/hour per IP, access JWT 15 min (HS256), refresh 30 days,
+rotating with family revoke on reuse; logout/reuse revocation checked on every request. OTPs live
+only in Redis as keyed HMACs. Sign-in records DPDP consent against a notice version. | Longer
+sessions; stateless access tokens (revocation lag).
