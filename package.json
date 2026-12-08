@@ -16,7 +16,8 @@
     "services:up": "bash scripts/services-up.sh",
     "db:migrate": "node scripts/migrate.mjs",
     "replay:generate": "node scripts/gen-replay.mjs && sha256sum fixtures/replay/days/* > fixtures/replay/SHA256SUMS",
-    "dev:mock": "bash scripts/dev-mock.sh"
+    "dev:mock": "bash scripts/dev-mock.sh",
+    "demo:m0": "pnpm -s build && node scripts/demo-m0.mjs"
   },
   "devDependencies": {
     "@app/eslint-plugin-local": "workspace:*",
