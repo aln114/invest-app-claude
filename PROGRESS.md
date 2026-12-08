@@ -1,7 +1,7 @@
 # PROGRESS (max 80 lines; archive to docs/history/)
 
-Milestone: M0 — scaffold + harness + context + mock provider + auth + instrument master
-Status: DONE (tag m0-done), awaiting human approval
+Milestone: M1 — Home + stock detail on mock (M0 approved 2026-12-08, D-025)
+Status: IN PROGRESS
 
 ## Done
 - T0.1 skeleton, context files, task cards M0-M7, gate runner (scripts/gate.mjs)
@@ -23,13 +23,12 @@ Status: DONE (tag m0-done), awaiting human approval
 - T0.9 milestone gate + scripted demo (pnpm demo:m0: PASS) + reviewer pass: 13 findings fixed (D-023)
 
 ## Next
-M0 complete pending human approval. M1 (Home + stock detail) starts after approval and D-001 confirmation.
+T1.1 Expo scaffold -> T1.2 status badge -> T1.3 home -> T1.4 stock detail -> T1.5 states -> T1.6 search
 
 ## Blocked / escalations open
 - App name; git remote/repo home; OTP provider; Google OAuth client ID (D-008, D-011)
 - tax.yaml + charges.yaml values (before M3); holiday circulars (D-010)
 - Real tick recordings (D-002); vendor docs before M2; Hindi banned-list review (D-009)
-- Confirm D-001 (goldens per milestone)
 
 ## Last gate output
 2026-12-08 M0: GREEN, 7 guards + build + 100 tests + 33 e2e. Demo PASS (p95 tick-to-client ~250-460 ms).

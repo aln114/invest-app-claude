@@ -6,7 +6,7 @@ D-001 | 2026-12-08 | Gate must contain golden tests for every domain_truth numbe
 FIFO/XIRR/IPO/score code lands in M3-M5; skipping tests is banned. | Each domain_truth golden joins
 the gate in the milestone that implements it; full set mandatory from M5. M0 goldens: Money
 arithmetic + display rounding. | Implement all domain maths in M0 (reorders milestones); commit
-red tests (violates gate). PENDING HUMAN.
+red tests (violates gate). CONFIRMED by human 2026-12-08 (D-025).
 
 D-002 | 2026-12-08 | Mock needs "3 recorded days" but no recorder/keys exist in dev. | Deterministic
 synthetic sessions (seeded random walk) in fixtures/replay, every tick tagged
@@ -111,3 +111,7 @@ tested; tax/charges reject YAML floats; Instrument/Candle carry source+asOf; OTP
 explicit; refresh rotation is one transaction; repeated query params -> 400; calendar uses its
 configured timezone and is re-picked per day; home indices moved to config/app.yaml. |
 Deferred: none.
+
+D-025 | 2026-12-08 | Human approval. | M0 APPROVED by the human on 2026-12-08 17:29 IST. D-001
+CONFIRMED: domain-truth goldens join the gate in the milestone that implements them (M3
+portfolio, M4 IPO, M5 scores); full set mandatory from M5. | -
