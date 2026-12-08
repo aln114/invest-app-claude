@@ -1,0 +1,18 @@
+schema: charges/v1
+# HUMAN ONLY. Claude must never fill a value here (hard rule). Loader refuses UNFILLED versions.
+versions:
+  - effective_from: null
+    status: UNFILLED
+    source: null
+    verified_on: null
+    value:
+      statutory:
+        stt_delivery_buy: null
+        stt_delivery_sell: null
+        exchange_txn_nse: null
+        exchange_txn_bse: null
+        sebi_fee: null
+        stamp_duty_buy: null
+        gst_rate: null
+        dp_charge_per_scrip_sell: null
+      broker_profiles: []   # [{ id, name, brokerage: {...}, source, verified_on }]

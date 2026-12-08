@@ -1,0 +1,15 @@
+schema: market_calendar/v1
+versions:
+  - effective_from: 2026-01-01
+    source: "build prompt <product_spec> session times. Holidays: NOT SUPPLIED (D-010)"
+    verified: false
+    value:
+      timezone: Asia/Kolkata
+      exchanges: [NSE, BSE]
+      weekly_off: [Sat, Sun]
+      sessions:
+        pre_open:   { start: "09:00", end: "09:15", order_entry_end: "09:08" }
+        open:       { start: "09:15", end: "15:30" }
+        post_close: { start: "15:40", end: "16:00" }
+      holidays: []          # [{ date: YYYY-MM-DD, name: "..." }] from exchange circulars only
+      special_sessions: []  # [{ date, name: "Muhurat Trading", open: {start,end}, pre_open?: {...} }]

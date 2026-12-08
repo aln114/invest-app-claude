@@ -1,0 +1,20 @@
+schema: score_weights/v1
+versions:
+  - effective_from: 2026-01-01
+    source: "build prompt <domain_truth> (Score section)"
+    value:
+      stock:
+        weights: { quality: "0.30", valuation: "0.25", momentum: "0.25", risk: "0.20" }
+        required_subscores: [quality, risk]
+        min_subscores: 3
+        metric_availability_min: "0.60"
+        min_sector_peers: 8
+        lower_is_better: [pe, pb, debt_to_equity, beta, volatility, pledge_pct, max_drawdown]
+        labels:
+          - { min: 75, key: top_scored }
+          - { min: 60, key: strong_on }
+          - { min: 40, key: watch }
+          - { min: 0,  key: low_score }
+      ipo:
+        gmp_weight_cap: "0.15"
+        min_subscription_full_days: 1

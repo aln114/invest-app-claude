@@ -1,0 +1,17 @@
+schema: tax/v1
+# HUMAN ONLY. Claude must never fill a value here (hard rule). Loader refuses UNFILLED versions.
+versions:
+  - effective_from: null
+    status: UNFILLED
+    source: null
+    verified_on: null
+    value:
+      stcg_rate: null
+      ltcg_rate: null
+      ltcg_exemption_per_fy: null
+      ltcg_holding_months: null
+      stcg_holding_months: null
+      deductible_charges: null        # e.g. [brokerage, exchange_txn, sebi_fee, stamp_duty, gst]
+      non_deductible_charges: null    # spec default: STT not deductible
+      bonus_lot_acquisition_date_rule: null
+      grandfathering_date: null

@@ -1,0 +1,28 @@
+# Copy guard source. Matched case-insensitively against every UI string (en + hi) and app source.
+# Hindi entries seeded by Claude: PENDING native-speaker review (D-009).
+en:
+  - "buy now"
+  - "sure-shot"
+  - "sure shot"
+  - "guaranteed"
+  - "guarantee"
+  - "multibagger"
+  - "multi-bagger"
+  - "target price"
+hi:
+  - "अभी खरीदें"
+  - "अभी ख़रीदें"
+  - "तुरंत खरीदें"
+  - "पक्का मुनाफा"
+  - "पक्का मुनाफ़ा"
+  - "शर्तिया"
+  - "गारंटी"
+  - "गारंटीड"
+  - "मल्टीबैगर"
+  - "मल्टी-बैगर"
+  - "टारगेट प्राइस"
+  - "लक्ष्य मूल्य"
+  - "abhi kharido"
+  - "pakka"
+allowed_labels:
+  en: ["Top-scored", "Strong on {quality}", "Watch", "Low score"]

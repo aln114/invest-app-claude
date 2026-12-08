@@ -1,0 +1,5 @@
+# Only these keys survive into JSON logs. Everything else is dropped. Values of keys in
+# `redact_values_matching` are masked even if allowlisted.
+fields: [level, time, msg, svc, event, route, method, status, ms, symbol, symbols, count,
+  provider, speed, scenario, err, code, attempt, lag_ms, sockets, batch, version, job, user_ref,
+  session_ref, feed_status, migration]

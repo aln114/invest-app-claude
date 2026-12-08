@@ -1,0 +1,11 @@
+schema: app/v1
+versions:
+  - effective_from: 2026-01-01
+    source: "build prompt <mission>, <hard_rules>, <data_architecture>"
+    value:
+      display_name: "invest-app"   # working name, D-008 (pending human)
+      timezone: Asia/Kolkata
+      locales: [en, hi]
+      currency: INR
+      stale_after_seconds: 60
+      gateway_min_interval_ms: 500

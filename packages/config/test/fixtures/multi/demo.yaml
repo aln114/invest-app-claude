@@ -1,0 +1,8 @@
+schema: demo/v1
+versions:
+  - effective_from: 2026-01-01
+    source: test
+    value: { rate: "0.10" }
+  - effective_from: 2026-04-01
+    source: test
+    value: { rate: "0.125" }
