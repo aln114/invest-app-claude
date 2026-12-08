@@ -4,6 +4,9 @@ Milestone: M1 — Home + stock detail on mock (M0 approved 2026-12-08, D-025)
 Status: IN PROGRESS
 
 ## Done
+- M1 (in progress): server endpoints (status, movers, quotes, candles, fuzzy search) + candle writer;
+  Expo app: Home, Stock detail, Search; data layer; en/hi; dark mode; 32 app tests; app e2e
+  (tick-to-screen p95 ~300-500 ms; stale badge 60.6-60.7 s after last heartbeat)
 - T0.1 skeleton, context files, task cards M0-M7, gate runner (scripts/gate.mjs)
 - T0.2 Money (opaque decimal, D-012/13), display formatting (HALF_UP, Indian grouping), versioned
   config loader (effective_from + stamp), market status, seed configs; tax/charges UNFILLED

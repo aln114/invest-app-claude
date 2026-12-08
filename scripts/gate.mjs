@@ -2,7 +2,6 @@
 // `pnpm gate`: runs every guard, typecheck and test suite. Exit 0 only if all pass.
 // Usage: node scripts/gate.mjs [--only <group>] [--skip-e2e is NOT supported: e2e is part of the gate]
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
 
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
 
@@ -17,8 +16,11 @@ const steps = [
   { group: 'guards', name: 'gitleaks (history)', cmd: 'gitleaks git . --no-banner --redact --config .gitleaks.toml', when: () => spawnSync('git', ['rev-parse', 'HEAD']).status === 0 },
   { group: 'build', name: 'typecheck + build', cmd: 'pnpm -s build' },
   { group: 'build', name: 'typecheck tests + scripts', cmd: 'pnpm -s tsc -p tsconfig.json' },
+  { group: 'build', name: 'typecheck app (Expo)', cmd: 'pnpm -s --filter @app/mobile typecheck' },
   { group: 'tests', name: 'unit/golden/property/contract/guard-plant/compliance', cmd: 'pnpm -s vitest run --reporter=dot' },
-  { group: 'e2e', name: 'replay e2e (Postgres + Redis)', cmd: 'pnpm -s vitest run --config vitest.e2e.config.ts --reporter=dot', when: () => existsSync('vitest.e2e.config.ts') },
+  { group: 'tests', name: 'app unit + screen tests (jest-expo)', cmd: 'pnpm -s --filter @app/mobile test --silent' },
+  { group: 'e2e', name: 'replay e2e (Postgres + Redis)', cmd: 'pnpm -s vitest run --config vitest.e2e.config.ts --reporter=dot' },
+  { group: 'e2e', name: 'app e2e: tick-to-screen p95 < 1 s, stale badge at 60 s', cmd: 'pnpm -s --filter @app/mobile test:e2e' },
 ];
 
 const results = [];

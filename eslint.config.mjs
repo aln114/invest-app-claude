@@ -3,10 +3,10 @@ import tseslint from 'typescript-eslint';
 import local from '@app/eslint-plugin-local';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', 'coverage/**', 'fixtures/**', 'test/guards/fixtures/**'] },
+  { ignores: ['**/dist/**', '**/node_modules/**', 'coverage/**', 'fixtures/**', 'test/guards/fixtures/**', 'apps/mobile/*.js', 'apps/mobile/.expo/**'] },
   js.configs.recommended,
   {
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.tsx'],
     extends: [...tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: {
@@ -33,11 +33,20 @@ export default tseslint.config(
     },
   },
   {
+    // Jest module-factory mocks must use require() (hoisted above imports).
+    files: ['apps/mobile/test/setup.ts'],
+    rules: { '@typescript-eslint/no-require-imports': 'off', '@typescript-eslint/no-unsafe-call': 'off' },
+  },
+  {
+    files: ['test/mobile-e2e/*.js'],
+    languageOptions: { sourceType: 'commonjs', globals: { require: 'readonly', module: 'writable', __dirname: 'readonly', globalThis: 'readonly', fetch: 'readonly' } },
+  },
+  {
     files: ['**/*.mjs', '**/*.js'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', URL: 'readonly', setTimeout: 'readonly', fetch: 'readonly' } },
   },
   {
-    files: ['**/test/**/*.ts', 'test/**/*.ts'],
+    files: ['**/test/**/*.ts', '**/test/**/*.tsx', 'test/**/*.ts', 'test/**/*.tsx', 'apps/mobile/e2e/**/*.tsx'],
     rules: {
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',

@@ -21,7 +21,7 @@ export default defineConfig({
   ...shared,
   test: {
     include: ['packages/**/test/**/*.test.ts', 'services/**/test/**/*.test.ts', 'apps/**/test/**/*.test.ts', 'test/**/*.test.ts'],
-    exclude: ['**/node_modules/**', '**/*.e2e.test.ts'],
+    exclude: ['**/node_modules/**', '**/*.e2e.test.ts', 'apps/mobile/**'], // the app's tests run under jest-expo
     testTimeout: 60_000,
   },
 });

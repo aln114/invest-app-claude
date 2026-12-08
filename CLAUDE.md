@@ -53,6 +53,9 @@ pnpm gate             # guards, typecheck, tests (unit/golden/property/contract/
 git config core.hooksPath .githooks   # pre-commit runs the gate (D-018)
 pnpm dev:mock         # api + gateway + workers on replay; REPLAY_SPEED=1|10|100, REPLAY_SCRIPT=gaps
 pnpm replay:generate  # regenerate synthetic replay fixtures (deterministic seed)
+pnpm --filter @app/mobile test       # app unit/screen tests (jest-expo)
+pnpm --filter @app/mobile test:e2e   # app e2e on real services: tick-to-screen + stale badge
+pnpm --filter @app/mobile web        # run the app in a browser (needs dev:mock running)
 
 ## Gate
 `pnpm gate` must pass before every commit; CI runs the same. Paste its summary into the task reply.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Money, qty, formatINR, formatFixed, formatPercent, formatIndianInteger } from '../src/index.js';
+import { Money, qty, formatINR, formatFixed, formatPercent, formatIndianInteger, formatCompactIndian, chartValue } from '../src/index.js';
 
 describe('Money golden (docs/DOMAIN.md arithmetic building blocks)', () => {
   it('lot cost = price x qty + buy charges, exact', () => {
@@ -63,4 +63,13 @@ describe('storage serialisation never rounds silently', () => {
     const third = Money.of('10').timesRatio(qty(1), qty(3));
     expect(() => third.toStorageString()).toThrow(/scale/);
   });
+});
+
+describe('display helpers', () => {
+  it('compact Indian volume', () => {
+    expect(formatCompactIndian(99_999)).toBe('99,999');
+    expect(formatCompactIndian(123_456)).toBe('1.23 L');
+    expect(formatCompactIndian(45_678_901)).toBe('4.57 Cr');
+  });
+  it('chart value is a plain coordinate', () => { expect(chartValue('1720.05')).toBeCloseTo(1720.05, 6); });
 });

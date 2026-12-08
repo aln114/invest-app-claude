@@ -133,3 +133,17 @@ D-028 | 2026-12-08 | M1 charts need 1-minute candles, listed under M2 (T2.5). | 
 writer forward: ingest ticks -> 1-min buckets (as-of minute, cumulative-volume deltas, late ticks
 from older minutes ignored) upserted every 2 s; provider history backfilled on start. Timescale
 hypertable/continuous aggregates remain M2. | Static fixture charts.
+
+D-029 | 2026-12-08 | M1 app structure and gate measurement. | Expo SDK 58 + expo-router; screens
+in apps/mobile/src/screens, data layer (ApiClient, FeedClient with ref-counted subs + backoff
+reconnect, QuoteStore via useSyncExternalStore). Main chart = Victory Native (Skia), mocked under
+Jest; sparklines = react-native-svg (tiny). Tick-to-screen is measured in a real-services e2e
+(api + gateway + workers on mock 10x) from the tick's as-of to the React commit of the Stock
+screen showing it (Profiler). Stale badge e2e: feed freezes (scenario `e2e`), the screen must turn
+DELAYED 60.0-62.5 s after the last upstream heartbeat. App-side rule: DELAYED when heartbeat or
+last gateway message is > stale_after_seconds old in a live session (60.000 s is still LIVE). |
+Detox/device e2e (needs simulators; not available in CI here).
+
+D-030 | 2026-12-08 | RN Testing Library v14 (async render/fireEvent) and jest-expo; app tests run
+in the gate (`pnpm --filter @app/mobile test` / `test:e2e`); the e2e launcher lives in
+test/mobile-e2e (it needs Node/pg, which the client-import guard forbids under apps/). | -

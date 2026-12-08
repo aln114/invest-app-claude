@@ -24,10 +24,8 @@ const CANONICAL = /^-?\d+(\.\d+)?$/;
 const MAX_INT_DIGITS = 14; // NUMERIC(18,4)
 const MAX_SCALE = 4;
 
-declare const moneyBrand: unique symbol;
-
+/** Nominal type: the ES private field `#d` makes Money unforgeable by structural typing. */
 export class Money {
-  declare readonly [moneyBrand]: 'Money';
   readonly #d: Dec;
 
   private constructor(d: Dec) {
@@ -102,9 +100,7 @@ export class Money {
   [Symbol.toPrimitive](): never { throw new TypeError('Money cannot be used as a primitive; use Money methods'); }
 }
 
-declare const ratioBrand: unique symbol;
 export class Ratio {
-  declare readonly [ratioBrand]: 'Ratio';
   readonly #d: Dec;
   private constructor(d: Dec) { this.#d = d; }
   static fromDecimal(d: Dec): Ratio { return new Ratio(d); }

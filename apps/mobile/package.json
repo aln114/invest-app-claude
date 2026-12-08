@@ -2,11 +2,10 @@
   "name": "@app/mobile",
   "version": "0.0.0",
   "private": true,
-  "type": "module",
-  "description": "Expo app (screens from M1, D-007). M0: i18n strings + compliance copy, guarded.",
+  "description": "Expo app (M1+). May import only @app/domain (client-import guard).",
   "dependencies": {
     "@app/domain": "workspace:*",
-    "@shopify/react-native-skia": "^2.14.0",
+    "@shopify/react-native-skia": "2.14.0",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
     "expo-linking": "~58.0.17",
@@ -30,5 +29,13 @@
     "@types/react": "^19.3.3",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.16"
+  },
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "test": "jest --config jest.config.js",
+    "test:e2e": "jest --config jest.e2e.config.js --runInBand",
+    "typecheck": "tsc --noEmit"
   }
 }

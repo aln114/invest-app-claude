@@ -36,3 +36,20 @@ export function formatINR(m: Money, opts: { dp?: number; symbol?: '₹' | 'Rs ' 
 export function formatPercent(r: Ratio, dp = 2): string {
   return `${r.toDecimal().times(100).toDecimalPlaces(dp, D.ROUND_HALF_UP).toFixed(dp)}%`;
 }
+
+/**
+ * Plot coordinate for charts (display only). Charts need floats to draw; values never flow back
+ * into money maths. Precision loss is irrelevant at screen resolution.
+ */
+export function chartValue(s: string): number {
+  return new D(s).toNumber();
+}
+
+/** Compact Indian volume: 12,345 / 1.23 L / 4.56 Cr (display only, HALF_UP). */
+export function formatCompactIndian(n: number): string {
+  if (!Number.isSafeInteger(n) || n < 0) throw new RangeError('non-negative integer expected');
+  if (n < 100_000) return formatIndianInteger(n);
+  const d = new D(n);
+  if (n < 10_000_000) return `${d.div(100_000).toDecimalPlaces(2, D.ROUND_HALF_UP).toFixed(2)} L`;
+  return `${d.div(10_000_000).toDecimalPlaces(2, D.ROUND_HALF_UP).toFixed(2)} Cr`;
+}

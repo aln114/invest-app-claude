@@ -17,6 +17,8 @@ export const SCENARIOS: Record<string, FaultEvent[]> = {
   reconnect: [{ at: 10, type: 'disconnect', duration: 3 }],
   gaps: [{ at: 30, type: 'disconnect', duration: 10 }, { at: 90, type: 'disconnect', duration: 5 }],
   stale: [{ at: 20, type: 'freeze', duration: 75 }],
+  /** M1 app e2e: 30 s of normal ticks (tick-to-screen), then a 90 s frozen feed (stale at 60 s). */
+  e2e: [{ at: 30, type: 'freeze', duration: 90 }],
 };
 
 export interface MockProviderOptions {
