@@ -77,3 +77,12 @@ D-018 | 2026-12-08 | Incident: commit 28fb505 was created while the gate was red
 piped through `tail`, masking the exit code). | Fixed the lint error and amended that unpushed
 commit after a green gate; added .githooks/pre-commit that runs `pnpm gate` and refuses the
 commit on red (`git config core.hooksPath .githooks`; documented in CLAUDE.md). | Rely on discipline.
+
+D-019 | 2026-12-08 | Market session for the mock in dev/CI (wall clock is often outside hours). |
+Ingest writes `marketClock` to feed:state: replay time for the mock, wall clock for real
+providers. Badge/health use it. | Always wall clock (mock would show CLOSED most of the day).
+
+D-020 | 2026-12-08 | Gateway throttle scope. | Per symbol globally (not per socket): a symbol
+is flushed at most once per 500 ms to every subscriber; pending updates are coalesced to the
+newest. Newly watched symbols get an immediate snapshot from ingest. Max 200 keys/socket.
+Anonymous sockets allowed in M0 (public quotes; licensing per D-002/M7). | Per-socket throttles.

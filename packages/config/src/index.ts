@@ -12,3 +12,5 @@ export const loadMarketCalendar = (dir?: string) => loadVersioned('market_calend
 export const loadScoreWeights = (dir?: string) => loadVersioned('score_weights', scoreWeightsSchema, dir ? { dir } : {});
 export const loadTax = (dir?: string) => loadVersioned('tax', taxSchema, dir ? { dir } : {});
 export const loadCharges = (dir?: string) => loadVersioned('charges', chargesSchema, dir ? { dir } : {});
+export { feedBadge } from './feed-badge.js';
+export type { FeedBadge, FeedState } from './feed-badge.js';
