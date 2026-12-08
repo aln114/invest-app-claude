@@ -1,0 +1,58 @@
+# Decisions (append-only)
+
+Format: number | date | context | choice | alternatives. "PENDING HUMAN" = interim, needs confirmation.
+
+D-001 | 2026-12-08 | Gate must contain golden tests for every domain_truth number and be green, but
+FIFO/XIRR/IPO/score code lands in M3-M5; skipping tests is banned. | Each domain_truth golden joins
+the gate in the milestone that implements it; full set mandatory from M5. M0 goldens: Money
+arithmetic + display rounding. | Implement all domain maths in M0 (reorders milestones); commit
+red tests (violates gate). PENDING HUMAN.
+
+D-002 | 2026-12-08 | Mock needs "3 recorded days" but no recorder/keys exist in dev. | Deterministic
+synthetic sessions (seeded random walk) in fixtures/replay, every tick tagged
+source="synthetic-replay". Same file format a real recorder will write. | Wait for real
+recordings (blocks M0). PENDING HUMAN: supply recordings.
+
+D-003 | 2026-12-08 | ">60 s old -> grey" would flag illiquid but healthy symbols. | Staleness is
+measured from the provider's last heartbeat/snapshot for that symbol's feed, not last trade time.
+| Last-trade age (false positives on illiquid stocks).
+
+D-004 | 2026-12-08 | Rounding mode unspecified. | Display rounding ROUND_HALF_UP (all domain_truth
+values agree: 2463.8667->2463.87, 63.5->64, 71.33->71). No rounding in storage/compute; DB
+NUMERIC(18,4). | Banker's rounding.
+
+D-005 | 2026-12-08 | Docker Hub unreachable from the build workspace. | docker-compose.yml targets
+timescale/timescaledb + redis images for local/CI; workspace gate runs on native PG16 + Redis 7.
+Timescale-only DDL is guarded by `IF EXISTS (pg_extension timescaledb)`. CI uses the Timescale
+image so hypertables are exercised there. | None viable here.
+
+D-006 | 2026-12-08 | "NestJS API + WS gateway": gateway framework unspecified. | API on NestJS;
+gateway is a small `ws` server process (one job: fan-out, easier to load-test). | Nest WS gateway.
+
+D-007 | 2026-12-08 | Expo install is heavy and M0 has no screens. | apps/mobile in M0 is a typed
+package (client-import guard target, i18n strings, Money display); Expo/RN deps added in M1. |
+Full Expo scaffold now.
+
+D-008 | 2026-12-08 | <APP_NAME> unfilled. | Working name "invest-app"; display name read from
+config/app.yaml. PENDING HUMAN.
+
+D-009 | 2026-12-08 | Hindi banned-copy list not given. | Seeded Hindi/Hinglish equivalents in
+config/banned-copy.yaml (incl. Devanagari forms). PENDING HUMAN: native-speaker review.
+
+D-010 | 2026-12-08 | Holidays must come from config but none are supplied. | Calendar ships with
+the spec's session times and an empty holiday list flagged `verified: false`; status badge shows
+"Holiday" only for listed dates. PENDING HUMAN: NSE/BSE circulars for 2026-2027.
+
+D-011 | 2026-12-08 | OTP delivery provider + Google OAuth client unknown. | OTP behind an
+`OtpSender` port; dev/CI sender writes to an in-memory outbox (never logs the code). Google
+sign-in BLOCKED pending client ID. PENDING HUMAN.
+
+D-012 | 2026-12-08 | "Branded Money type over decimal.js". | Opaque class with a unique-symbol
+brand wrapping a decimal.js clone (precision 60). valueOf/toString/toJSON/toPrimitive throw, so
+`+`, `<`, template strings and JSON cannot silently coerce. Money.of accepts strings only.
+| Intersection-branded Decimal (Decimal ops return unbranded Decimal; `+` concatenates strings).
+
+D-013 | 2026-12-08 | NUMERIC(18,4) storage vs "round only in display": derived values such as
+pro-rata net proceeds (17,479.1666...) have > 4 dp. | Store only inputs (prices, charges,
+quantities), which are <= 4 dp; derived values are recomputed on read. toStorageString() throws
+on > 4 dp instead of rounding. | Store derived values rounded (violates rule) or as TEXT.

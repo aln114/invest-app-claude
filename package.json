@@ -1,0 +1,38 @@
+{
+  "name": "invest-app",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -b tsconfig.build.json --noEmit false",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "gate": "node scripts/gate.mjs",
+    "guards": "node scripts/gate.mjs --only guards",
+    "services:up": "bash scripts/services-up.sh",
+    "db:migrate": "node scripts/migrate.mjs",
+    "replay:generate": "node scripts/gen-replay.mjs",
+    "dev:mock": "bash scripts/dev-mock.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@swc/core": "^1.16.30",
+    "@types/node": "^22.20.7",
+    "eslint": "^9.39.5",
+    "fast-check": "^4.11.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^3.2.7"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@swc/core",
+      "esbuild"
+    ]
+  }
+}

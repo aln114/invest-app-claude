@@ -1,0 +1,24 @@
+# PROGRESS (max 80 lines; archive to docs/history/)
+
+Milestone: M0 — scaffold + harness + context + mock provider + auth + instrument master
+Status: IN PROGRESS
+
+## Done
+- T0.1 skeleton, context files, task cards M0-M7, gate runner (scripts/gate.mjs)
+- T0.2 Money (opaque decimal, D-012/13), display formatting (HALF_UP, Indian grouping), versioned
+  config loader (effective_from + stamp), market status, seed configs; tax/charges UNFILLED
+
+## Next
+T0.1 skeleton/context/gate -> T0.2 Money+config -> T0.3 guards -> T0.4 mock provider ->
+T0.5 DB/compose/CI -> T0.6 stream e2e -> T0.7 auth -> T0.8 instruments/health/logs -> T0.9 review
+
+## Blocked / escalations open
+- App name; git remote/repo home; OTP provider; Google OAuth client ID (D-008, D-011)
+- tax.yaml + charges.yaml values (before M3); holiday circulars (D-010)
+- Real tick recordings (D-002); vendor docs before M2; Hindi banned-list review (D-009)
+- Confirm D-001 (goldens per milestone)
+
+## Last gate output
+2026-12-08 T0.2: GREEN (context limits, eslint, build, tsc tests, 33 tests). Guards pending T0.3.
+
+## Notes for next session
