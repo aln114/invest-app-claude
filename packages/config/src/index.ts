@@ -15,3 +15,4 @@ export const loadCharges = (dir?: string) => loadVersioned('charges', chargesSch
 export { feedBadge } from './feed-badge.js';
 export type { FeedBadge, FeedState } from './feed-badge.js';
 export const loadAuth = (dir?: string) => loadVersioned('auth', authSchema, dir ? { dir } : {});
+export { taxSchema as taxSchemaForTest } from './schemas.js';

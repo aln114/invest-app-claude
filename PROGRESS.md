@@ -1,7 +1,7 @@
 # PROGRESS (max 80 lines; archive to docs/history/)
 
 Milestone: M0 — scaffold + harness + context + mock provider + auth + instrument master
-Status: IN PROGRESS
+Status: DONE (tag m0-done), awaiting human approval
 
 ## Done
 - T0.1 skeleton, context files, task cards M0-M7, gate runner (scripts/gate.mjs)
@@ -20,10 +20,10 @@ Status: IN PROGRESS
   Google sign-in BLOCKED (client ID, D-011)
 - T0.8 instrument master (BullMQ 08:00 IST + on start, upsert/deactivate), /health/feed
   (Live/Delayed/Closed), /metrics, /instruments search, en/hi compliance copy + snapshot tests
+- T0.9 milestone gate + scripted demo (pnpm demo:m0: PASS) + reviewer pass: 13 findings fixed (D-023)
 
 ## Next
-T0.1 skeleton/context/gate -> T0.2 Money+config -> T0.3 guards -> T0.4 mock provider ->
-T0.5 DB/compose/CI -> T0.6 stream e2e -> T0.7 auth -> T0.8 instruments/health/logs -> T0.9 review
+M0 complete pending human approval. M1 (Home + stock detail) starts after approval and D-001 confirmation.
 
 ## Blocked / escalations open
 - App name; git remote/repo home; OTP provider; Google OAuth client ID (D-008, D-011)
@@ -32,6 +32,9 @@ T0.5 DB/compose/CI -> T0.6 stream e2e -> T0.7 auth -> T0.8 instruments/health/lo
 - Confirm D-001 (goldens per milestone)
 
 ## Last gate output
-2026-12-08 T0.8: GREEN, 7 guards + build + 96 tests + 26 e2e (schema, stream, auth, health, IM).
+2026-12-08 M0: GREEN, 7 guards + build + 100 tests + 33 e2e. Demo PASS (p95 tick-to-client ~250-460 ms).
 
 ## Notes for next session
+- Start M1 in a fresh session: CLAUDE.md, PROGRESS.md, docs/LOOP.md, docs/tasks/M1.md.
+- Run `pnpm services:up` first (native PG16+Redis here; compose where Docker Hub is reachable).
+- Gateway protocol: packages/domain/src/wire.ts. Feed badge: GET /health/feed or WS `feed` msgs.

@@ -102,7 +102,7 @@ describe('ESLint local/no-float-money via the repo config', () => {
     writeFileSync(planted, code);
     const eslint = new ESLint({ cwd: repo });
     const [res] = await eslint.lintFiles([planted]);
-    return res!.messages.filter((m) => m.ruleId === 'local/no-float-money' || m.ruleId === 'no-restricted-globals');
+    return res!.messages.filter((m) => m.ruleId === 'local/no-float-money');
   }
   it('accepts Money methods', async () => {
     expect(await lint("import { Money } from './money.js';\nexport const t = Money.of('1').plus(Money.of('2'));\n")).toHaveLength(0);
@@ -115,6 +115,8 @@ describe('ESLint local/no-float-money via the repo config', () => {
     ['unary + on a price', 'export const f = (price: string) => +price;\n'],
     ['money field typed number', 'export interface Tick { ltp: number; volume: number }\n'],
     ['money param typed number', 'export function charge(brokerage: number) { return brokerage; }\n'],
+    ['Number() on a change', 'export const f = (q: { change: string }) => Number(q.change);\n'],
+    ['index value typed number', 'export interface IndexTile { value: number }\n'],
   ])('catches %s', async (_n, code) => {
     expect((await lint(code)).length).toBeGreaterThan(0);
   });

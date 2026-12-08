@@ -206,8 +206,8 @@ export class MockProvider implements MarketDataProvider {
         if (t.s !== key || t.t > limit || t.t < from.getTime() || t.t > to.getTime()) continue;
         const b = interval === '1m' ? Math.floor(t.t / 60_000) * 60_000 : day.sessionStartMs;
         const c = buckets.get(b);
-        if (!c) buckets.set(b, { ts: new Date(b).toISOString(), open: t.ltp, high: t.ltp, low: t.ltp, close: t.ltp, volume: t.v });
-        else { c.high = max(c.high, t.ltp); c.low = min(c.low, t.ltp); c.close = t.ltp; c.volume = t.v; }
+        if (!c) buckets.set(b, { ts: new Date(b).toISOString(), open: t.ltp, high: t.ltp, low: t.ltp, close: t.ltp, volume: t.v, source: `mock:${day.source}`, asOf: new Date(t.t).toISOString() });
+        else { c.high = max(c.high, t.ltp); c.low = min(c.low, t.ltp); c.close = t.ltp; c.volume = t.v; c.asOf = new Date(t.t).toISOString(); }
       }
       // volume in a candle = cumulative at end - cumulative at start of bucket
       let prevCum = 0;
@@ -218,7 +218,7 @@ export class MockProvider implements MarketDataProvider {
 
   async getInstruments(): Promise<Instrument[]> {
     await Promise.resolve();
-    return loadInstruments(this.#dir);
+    return loadInstruments(this.#dir, new Date(this.#sch.now()).toISOString());
   }
 
   async getIndices(): Promise<IndexQuote[]> {

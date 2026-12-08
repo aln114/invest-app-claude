@@ -4,6 +4,7 @@ export const RK = {
   quote: (key: string) => `q:${key}`,
   watchRefcount: 'watch:refcount',
   watchChanged: 'watch:changed',
+  instrumentKeys: 'instruments:keys', // set of valid instrument keys (written by ingest)
   feedState: 'feed:state', // hash: provider, status, heartbeatAt, marketClock, source
 };
 /** Payload published on RK.ticksChannel. */

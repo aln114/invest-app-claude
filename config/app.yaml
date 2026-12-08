@@ -9,3 +9,4 @@ versions:
       currency: INR
       stale_after_seconds: 60
       gateway_min_interval_ms: 500
+      home_indices: ["IDX:NIFTY 50", "IDX:SENSEX", "IDX:NIFTY BANK", "IDX:NIFTY MIDCAP 100"]  # D-014

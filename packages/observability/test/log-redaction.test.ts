@@ -41,6 +41,16 @@ describe('log redaction (planted violations)', () => {
     expect(out).not.toContain('apiKey');
   });
 
+  it('masks OTPs in free text and unlabelled opaque tokens', () => {
+    const { lines, dest } = capture();
+    const refresh = ['Zq3', 'xY9-kL2_mN8pQ4rS6tU1vW7aB5cD0eF'].join('');
+    createLogger('test', dest).info({ event: `code=${otp}` }, `Your OTP is ${otp}; pin: 4829 13; refreshed ${refresh}`);
+    const out = lines.join('');
+    expect(out).not.toContain(otp);
+    expect(out).not.toContain('4829 13');
+    expect(out).not.toContain(refresh);
+  });
+
   it('does not mangle prices, volumes or timestamps', () => {
     const { lines, dest } = capture();
     createLogger('test', dest).info({ symbol: 'RELIANCE', count: 9876543, lag_ms: 412 }, 'ltp 1720.50 vol 6123456789.5 at 1765187400000');

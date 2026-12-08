@@ -1,3 +1,4 @@
+import { createServer, type Server } from 'node:http';
 import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from 'prom-client';
 
 export function createMetrics(svc: string) {
@@ -16,3 +17,11 @@ export function createMetrics(svc: string) {
   };
 }
 export type Metrics = ReturnType<typeof createMetrics>;
+
+/** Internal-only metrics endpoint (bind to an internal port; never the public API port). */
+export function serveMetrics(m: Metrics, port: number, host = '0.0.0.0'): Server {
+  return createServer((req, res) => {
+    if (req.url !== '/metrics') { res.writeHead(404).end(); return; }
+    void m.registry.metrics().then((body) => res.writeHead(200, { 'content-type': m.registry.contentType }).end(body));
+  }).listen(port, host);
+}

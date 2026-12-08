@@ -99,3 +99,15 @@ holds en/hi copy for disclaimer, GMP label, tax label, score labels and feed sta
 the English text is verbatim from docs/COMPLIANCE.md / SPEC / DOMAIN and that Hindi has every key
 with matching placeholders. Hindi wording PENDING native review (with D-009). Screen-level
 snapshots are added per screen from M1. | Wait for M1.
+
+D-023 | 2026-12-08 | M0 fresh-eyes review (independent reviewer agent): 2 blockers, 7
+should-fix, 4 nits. | Fixed all blockers and should-fixes: gateway validates messages and never
+crashes on bad input; unknown keys rejected (instruments:keys set) and ingest snapshots use
+allSettled; subscribe snapshot counts against the per-client 500 ms budget; cache writes are
+newer-only (Lua); OTP/opaque-token redaction widened; money-name lint list widened (+change,
+value, tick_size, mtm) and plant test asserts only the local rule; metrics served per process on
+internal ports (not the public API) with value-asserting tests; migration re-run + checksum lock
+tested; tax/charges reject YAML floats; Instrument/Candle carry source+asOf; OTP_SENDER must be
+explicit; refresh rotation is one transaction; repeated query params -> 400; calendar uses its
+configured timezone and is re-picked per day; home indices moved to config/app.yaml. |
+Deferred: none.

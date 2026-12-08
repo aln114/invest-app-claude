@@ -10,13 +10,14 @@ export interface MarketStatusResult {
   istTime: string; // HH:MM:SS
 }
 
-const fmt = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+const fmts = new Map<string, Intl.DateTimeFormat>();
+const fmtFor = (tz: string) => fmts.get(tz) ?? fmts.set(tz, new Intl.DateTimeFormat('en-GB', {
+  timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit',
   hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hourCycle: 'h23',
-});
+})).get(tz)!;
 
-function parts(now: Date) {
-  const p = Object.fromEntries(fmt.formatToParts(now).map((x) => [x.type, x.value]));
+function parts(now: Date, tz: string) {
+  const p = Object.fromEntries(fmtFor(tz).formatToParts(now).map((x) => [x.type, x.value]));
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}:${p.second}`, weekday: p.weekday as string };
 }
 
@@ -24,7 +25,7 @@ function parts(now: Date) {
 const inWin = (t: string, w: { start: string; end: string }) => t >= `${w.start}:00` && t < `${w.end}:00`;
 
 export function marketStatus(now: Date, cal: CalendarVersion): MarketStatusResult {
-  const { date, time, weekday } = parts(now);
+  const { date, time, weekday } = parts(now, cal.timezone);
   const base = { istDate: date, istTime: time };
   const special = cal.special_sessions.find((s) => s.date === date);
   if (special) {

@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { SignJWT, jwtVerify } from 'jose';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import type { AuthConfig } from '@app/config';
 import type { Logger } from '@app/observability';
 import { AUTH_CFG, LOG, PG } from '../infra/tokens.js';
@@ -24,9 +24,9 @@ export class TokenService {
     this.#key = Buffer.from(secret, 'base64');
   }
 
-  async issue(userId: string, familyId: string = randomUUID()): Promise<TokenPair> {
+  async issue(userId: string, familyId: string = randomUUID(), q: Pick<Pool, 'query'> | PoolClient = this.db): Promise<TokenPair> {
     const refreshToken = randomBytes(32).toString('base64url');
-    const { rows } = await this.db.query<{ id: string }>(
+    const { rows } = await q.query<{ id: string }>(
       `INSERT INTO refresh_sessions(user_id, family_id, token_hash, expires_at) VALUES ($1, $2, $3, now() + make_interval(days => $4)) RETURNING id`,
       [userId, familyId, sha(refreshToken), this.cfg.refresh_token_ttl_days],
     );
@@ -53,8 +53,9 @@ export class TokenService {
       }
       if (s.expired) { await c.query('ROLLBACK'); throw new Unauthorized('refresh_expired'); }
       await c.query('UPDATE refresh_sessions SET rotated_at = now() WHERE id = $1', [s.id]);
+      const pair = await this.issue(s.user_id, s.family_id, c); // same transaction: no half-rotation
       await c.query('COMMIT');
-      return await this.issue(s.user_id, s.family_id);
+      return pair;
     } catch (e) {
       await c.query('ROLLBACK').catch(() => undefined);
       throw e;

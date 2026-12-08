@@ -11,6 +11,7 @@ export const appSchema = z.object({
   currency: z.literal('INR'),
   stale_after_seconds: z.number().int().positive(),
   gateway_min_interval_ms: z.number().int().positive(),
+  home_indices: z.array(z.string().regex(/^IDX:.+/)).min(1),
 });
 
 export const calendarSchema = z.object({
@@ -47,10 +48,18 @@ export const scoreWeightsSchema = z.object({
   ipo: z.object({ gmp_weight_cap: decStr, min_subscription_full_days: z.number().int() }),
 });
 
-// Tax/charges: schemas are deliberately permissive about shape but strict about numbers:
-// every rate must be a decimal string. Values are supplied by a human only.
-export const taxSchema = z.record(z.unknown());
-export const chargesSchema = z.record(z.unknown());
+// Tax/charges: permissive about shape (a human designs it) but strict about numbers: any
+// non-integer number anywhere is rejected, so rates must be written as decimal strings.
+type Leaf = string | number | boolean | null | Leaf[] | { [k: string]: Leaf };
+const noFloat: z.ZodType<Leaf> = z.lazy(() =>
+  z.union([
+    z.string(), z.boolean(), z.null(),
+    z.number().int({ message: 'rates must be decimal strings (e.g. "0.001"), never YAML floats' }),
+    z.array(noFloat), z.record(noFloat),
+  ]),
+);
+export const taxSchema = z.record(noFloat);
+export const chargesSchema = z.record(noFloat);
 
 export const authSchema = z.object({
   otp_digits: z.number().int().min(6).max(8),

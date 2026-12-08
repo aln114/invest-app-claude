@@ -14,18 +14,17 @@ export const IM_SCHEDULE = { pattern: '0 8 * * *', tz: 'Asia/Kolkata' } as const
 
 export async function syncInstruments(pool: pg.Pool, provider: MarketDataProvider): Promise<{ upserted: number; deactivated: number }> {
   const list = await provider.getInstruments();
-  const source = provider.id === 'mock' ? 'mock:synthetic-replay' : provider.id;
   const c = await pool.connect();
   try {
     await c.query('BEGIN');
     for (const i of list) {
       await c.query(
         `INSERT INTO instruments(key, token, symbol, name, exchange, segment, isin, lot_size, tick_size, sector, active, source, as_of)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::numeric,$10,true,$11,now())
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::numeric,$10,true,$11,$12)
          ON CONFLICT (key) DO UPDATE SET token=EXCLUDED.token, symbol=EXCLUDED.symbol, name=EXCLUDED.name, exchange=EXCLUDED.exchange,
            segment=EXCLUDED.segment, isin=EXCLUDED.isin, lot_size=EXCLUDED.lot_size, tick_size=EXCLUDED.tick_size, sector=EXCLUDED.sector,
            active=true, source=EXCLUDED.source, as_of=EXCLUDED.as_of, updated_at=now()`,
-        [i.key, i.token, i.symbol, i.name, i.exchange, i.segment, i.isin, i.lotSize, Money.of(i.tickSize).toStorageString(), i.sector, source],
+        [i.key, i.token, i.symbol, i.name, i.exchange, i.segment, i.isin, i.lotSize, Money.of(i.tickSize).toStorageString(), i.sector, i.source, i.asOf],
       );
     }
     const gone = await c.query(`UPDATE instruments SET active=false, updated_at=now() WHERE active AND NOT (key = ANY($1::text[]))`, [list.map((i) => i.key)]);

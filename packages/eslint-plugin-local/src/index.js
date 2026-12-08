@@ -5,11 +5,11 @@
  *  2. No Number()/parseFloat()/parseInt()/unary + on Money, Ratio, or money-named values.
  *  3. No `number` type on money-named properties, variables or parameters.
  * Money-named: ends in price|ltp|close|open|high|low|amount|charge(s)|cost|pnl|proceeds|
- *              brokerage|gmp|nav|bid|ask (case-insensitive).
+ *              brokerage|gmp|nav|bid|ask|change|value|tick_?size|mtm (case-insensitive).
  */
 import { ESLintUtils } from '@typescript-eslint/utils';
 
-const MONEY_NAME = /(?:^|[a-z0-9_])(price|ltp|close|open|high|low|amount|charges?|cost|pnl|proceeds|brokerage|gmp|nav|bid|ask)$/i;
+const MONEY_NAME = /(?:^|[a-z0-9_])(price|ltp|close|open|high|low|amount|charges?|cost|pnl|proceeds|brokerage|gmp|nav|bid|ask|change|value|tick_?size|mtm)$/i;
 const ARITH = new Set(['+', '-', '*', '/', '%', '**', '<', '>', '<=', '>=']);
 const DECIMAL_TYPES = new Set(['Money', 'Ratio']);
 

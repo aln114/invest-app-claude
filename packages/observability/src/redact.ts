@@ -5,7 +5,11 @@ import { findConfigDir } from '@app/config';
 
 const PATTERNS: [RegExp, string][] = [
   [/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, '[jwt]'],
-  [/\b(bearer|token|apikey|api_key|secret|password|otp)\b(\s*[:=]\s*|\s+)\S+/gi, '$1$2[redacted]'],
+  [/\b(bearer|token|apikey|api_key|secret|password)\b(\s*[:=]\s*|\s+)\S+/gi, '$1$2[redacted]'],
+  // OTP-like codes (4-8 digits, optionally spaced) shortly after the words otp/code/pin/passcode
+  [/\b(otp|code|pin|passcode)\b([^\d\n]{0,20})\d(?:[\s-]?\d){3,7}\b/gi, '$1$2[otp]'],
+  // unlabelled opaque tokens (base64url, >= 32 chars)
+  [/(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{32,}(?![A-Za-z0-9_-])/g, '[token]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]'],
   [/\b[A-Z]{3}[ABCFGHLJPT][A-Z][0-9]{4}[A-Z]\b/g, '[pan]'],
   [/(?<![\d.])(\+?91[\s-]?)?[6-9]\d{9}(?![\d.])/g, '[phone]'],

@@ -1,13 +1,12 @@
-import { Controller, Get, Header, Inject } from '@nestjs/common';
+import { Controller, Get, Inject } from '@nestjs/common';
 import type { Redis } from 'ioredis';
 import { feedBadge, istDate, loadApp, loadMarketCalendar } from '@app/config';
-import type { Metrics } from '@app/observability';
 import { RK } from '@app/provider';
-import { METRICS, REDIS } from '../infra/tokens.js';
+import { REDIS } from '../infra/tokens.js';
 
 @Controller()
 export class HealthController {
-  constructor(@Inject(REDIS) private readonly redis: Redis, @Inject(METRICS) private readonly metrics: Metrics) {}
+  constructor(@Inject(REDIS) private readonly redis: Redis) {}
 
   @Get('health/live')
   live() { return { status: 'ok' }; }
@@ -28,7 +27,4 @@ export class HealthController {
     };
   }
 
-  @Get('metrics')
-  @Header('content-type', 'text/plain; version=0.0.4')
-  metricsText() { return this.metrics.registry.metrics(); }
 }

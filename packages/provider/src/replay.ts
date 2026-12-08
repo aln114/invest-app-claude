@@ -47,6 +47,7 @@ export function listDays(dir: string): string[] {
   return [...sums.matchAll(/days\/(\d{4}-\d{2}-\d{2})\.jsonl\.gz/g)].map((m) => m[1]!).sort();
 }
 
-export function loadInstruments(dir: string): Instrument[] {
-  return (JSON.parse(readFileSync(join(dir, 'instruments.json'), 'utf8')) as { instruments: Instrument[] }).instruments;
+export function loadInstruments(dir: string, asOf: string): Instrument[] {
+  const f = JSON.parse(readFileSync(join(dir, 'instruments.json'), 'utf8')) as { source: string; instruments: Omit<Instrument, 'source' | 'asOf'>[] };
+  return f.instruments.map((i) => ({ ...i, source: `mock:${f.source}`, asOf }));
 }

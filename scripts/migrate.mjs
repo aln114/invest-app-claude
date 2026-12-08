@@ -5,14 +5,15 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import pg from 'pg';
 
+const dir = process.env.MIGRATIONS_DIR ?? 'db/migrations';
 const url = process.env.DATABASE_URL ?? 'postgres://app:app@localhost:5432/app';
 const client = new pg.Client({ connectionString: url });
 await client.connect();
 try {
   await client.query(`CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, sha256 text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())`);
   const done = new Map((await client.query('SELECT name, sha256 FROM schema_migrations')).rows.map((r) => [r.name, r.sha256]));
-  for (const f of readdirSync('db/migrations').filter((x) => x.endsWith('.sql')).sort()) {
-    const sql = readFileSync(`db/migrations/${f}`, 'utf8');
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql')).sort()) {
+    const sql = readFileSync(`${dir}/${f}`, 'utf8');
     const sha = createHash('sha256').update(sql).digest('hex');
     if (done.has(f)) {
       if (done.get(f) !== sha) throw new Error(`migration ${f} changed after it was applied; add a new migration instead`);

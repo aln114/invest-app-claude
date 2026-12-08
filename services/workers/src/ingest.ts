@@ -6,6 +6,16 @@ import type { Redis } from 'ioredis';
 import type { Logger, Metrics } from '@app/observability';
 import { RK, type FeedStatus, type MarketDataProvider, type StreamHandle, type Tick, type TickMsg } from '@app/provider';
 
+export const PUBLISH_IF_NEWER = `
+local cur = redis.call('GET', KEYS[1])
+if cur then
+  local ok, obj = pcall(cjson.decode, cur)
+  if ok and obj.asOf and obj.asOf > ARGV[2] then return 0 end
+end
+redis.call('SET', KEYS[1], ARGV[1])
+redis.call('PUBLISH', ARGV[3], ARGV[1])
+return 1`;
+
 export interface IngestOptions {
   provider: MarketDataProvider;
   redis: Redis;
@@ -28,17 +38,26 @@ export class Ingest {
 
   constructor(o: IngestOptions) { this.#o = o; }
 
+  #known = new Set<string>();
+
+  #safe(what: string, p: Promise<unknown>) {
+    p.catch((err: unknown) => this.#o.log.error({ event: `${what}_failed`, err: err as Error }, `${what} failed`));
+  }
+
   async start(): Promise<void> {
     const { redisSub, provider } = this.#o;
+    const inst = await provider.getInstruments();
+    this.#known = new Set(inst.map((i) => i.key));
+    await this.#o.redis.multi().del(RK.instrumentKeys).sadd(RK.instrumentKeys, ...this.#known).exec();
     await this.#refreshKeys();
-    this.#stream = provider.connectStream([...this.#keys], (t) => { void this.#onTick(t); }, {
-      onStatus: (s) => { void this.#onStatus(s); },
-      onHeartbeat: (asOf) => { void this.#o.redis.hset(RK.feedState, { heartbeatAt: asOf }); },
+    this.#stream = provider.connectStream([...this.#keys], (t) => { this.#safe('tick', this.#onTick(t)); }, {
+      onStatus: (s) => { this.#safe('status', this.#onStatus(s)); },
+      onHeartbeat: (asOf) => { this.#safe('heartbeat', this.#o.redis.hset(RK.feedState, { heartbeatAt: asOf })); },
     });
     await redisSub.subscribe(RK.watchChanged);
-    redisSub.on('message', (ch) => { if (ch === RK.watchChanged) void this.#refreshKeys(); });
+    redisSub.on('message', (ch) => { if (ch === RK.watchChanged) this.#safe('refresh_keys', this.#refreshKeys()); });
     await this.#writeClock();
-    this.#clockTimer = setInterval(() => { void this.#writeClock(); }, 1000);
+    this.#clockTimer = setInterval(() => { this.#safe('clock', this.#writeClock()); }, 1000);
     this.#o.log.info({ event: 'ingest_started', provider: provider.id, count: this.#keys.size }, 'ingest started');
   }
 
@@ -57,7 +76,7 @@ export class Ingest {
 
   async #refreshKeys() {
     const ref = await this.#o.redis.hgetall(RK.watchRefcount);
-    const next = new Set([...(this.#o.pinned ?? []), ...Object.entries(ref).filter(([, n]) => Number.parseInt(n, 10) > 0).map(([k]) => k)]);
+    const next = new Set([...(this.#o.pinned ?? []), ...Object.entries(ref).filter(([k, n]) => Number.parseInt(n, 10) > 0 && this.#known.has(k)).map(([k]) => k)]);
     const added = [...next].filter((k) => !this.#keys.has(k));
     this.#keys = next;
     this.#stream?.setSymbols([...next]);
@@ -87,10 +106,12 @@ export class Ingest {
   }
 
   async #snapshot(keys: string[]) {
-    await Promise.all(keys.map(async (key) => {
+    const res = await Promise.allSettled(keys.map(async (key) => {
       const q = await this.#o.provider.getQuote(key);
       await this.#publish({ key, ltp: q.ltp, change: q.change, volume: q.volume, bid: q.depth?.bids[0]?.price ?? null, ask: q.depth?.asks[0]?.price ?? null, source: q.source, asOf: q.asOf, ingestTs: Date.now(), snapshot: true });
     }));
+    const failed = res.filter((r) => r.status === 'rejected').length;
+    if (failed) this.#o.log.warn({ event: 'snapshot_partial', count: failed }, 'some snapshots failed');
   }
 
   async #onTick(t: Tick) {
@@ -99,9 +120,8 @@ export class Ingest {
     await this.#publish({ key: t.key, ltp: t.ltp, change: t.change, volume: t.volume, bid: t.bid, ask: t.ask, source: t.source, asOf: t.asOf, ingestTs: Date.now() });
   }
 
+  /** Write + publish only if not older than the cached value (a late snapshot never overwrites a newer tick). */
   async #publish(m: TickMsg) {
-    const { redis } = this.#o;
-    const payload = JSON.stringify(m);
-    await redis.multi().set(RK.quote(m.key), payload).publish(RK.ticksChannel, payload).exec();
+    await this.#o.redis.eval(PUBLISH_IF_NEWER, 1, RK.quote(m.key), JSON.stringify(m), m.asOf, RK.ticksChannel);
   }
 }

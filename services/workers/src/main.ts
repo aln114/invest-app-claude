@@ -1,13 +1,13 @@
 import { Redis } from 'ioredis';
-import { loadApp } from '@app/config';
-import { createLogger, createMetrics } from '@app/observability';
+import { istDate, loadApp } from '@app/config';
+import { createLogger, createMetrics, serveMetrics } from '@app/observability';
 import { MockProvider, SCENARIOS, type MarketDataProvider, type ReplaySpeed } from '@app/provider';
 import { Ingest } from './ingest.js';
 import { startInstrumentMasterScheduler } from './instrument-master.js';
 
 const log = createLogger('workers');
+process.on('unhandledRejection', (err) => { log.fatal({ event: 'unhandled_rejection', err: err as Error }, 'unhandled rejection'); process.exit(1); });
 const metrics = createMetrics('workers');
-const HOME = ['IDX:NIFTY 50', 'IDX:SENSEX', 'IDX:NIFTY BANK', 'IDX:NIFTY MIDCAP 100'];
 
 function makeProvider(): { provider: MarketDataProvider; clock?: () => Date } {
   const kind = process.env.MARKET_PROVIDER ?? 'mock';
@@ -23,7 +23,8 @@ const redisUrl = process.env.REDIS_URL ?? 'redis://localhost:6379';
 const redis = new Redis(redisUrl);
 const redisSub = new Redis(redisUrl);
 const { provider, clock } = makeProvider();
-loadApp(); // fail fast on bad config
+const HOME = loadApp().at(istDate(new Date())).value.home_indices;
+serveMetrics(metrics, Number.parseInt(process.env.WORKERS_METRICS_PORT ?? '9102', 10));
 const ingest = new Ingest({ provider, redis, redisSub, log, metrics, pinned: HOME, ...(clock ? { marketClock: clock } : {}) });
 await ingest.start();
 const im = await startInstrumentMasterScheduler({ provider, redisUrl, log, databaseUrl: process.env.DATABASE_URL ?? 'postgres://app:app@localhost:5432/app' });

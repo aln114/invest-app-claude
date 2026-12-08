@@ -28,6 +28,8 @@ export function providerContract(name: string, h: ContractHarness) {
         expect(['NSE', 'BSE']).toContain(i.exchange);
         expect(Number.isSafeInteger(i.lotSize) && i.lotSize > 0).toBe(true);
         expect(i.tickSize).toMatch(DEC);
+        expect(i.source).toBeTruthy();
+        expect(i.asOf).toMatch(ISO);
       }
     });
 
@@ -93,6 +95,8 @@ export function providerContract(name: string, h: ContractHarness) {
         const [o, hi, lo, cl] = [x.open, x.high, x.low, x.close].map((v) => Money.of(v));
         expect(lo!.lte(o!) && lo!.lte(cl!) && hi!.gte(o!) && hi!.gte(cl!)).toBe(true);
         expect(x.volume).toBeGreaterThanOrEqual(0);
+        expect(x.source).toBeTruthy();
+        expect(x.asOf).toMatch(ISO);
       }
     });
   });

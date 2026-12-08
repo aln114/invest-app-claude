@@ -1,6 +1,6 @@
 # Domain truth
 
-Ground truth: code must reproduce every number to the paisa. Golden tests live in packages/domain/test/golden/.
+Ground truth: code must reproduce every number to the paisa. Golden tests live next to the code they check (packages/*/test/*.golden.test.ts).
 
 ```
 These numbers are ground truth. Your code must reproduce them to the paisa.

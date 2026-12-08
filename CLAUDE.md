@@ -38,7 +38,7 @@ packages/eslint-plugin-local  rule `local/no-float-money`
 services/api             NestJS: auth (OTP + JWT/refresh), instruments, /health/feed, /metrics
 services/gateway         client WebSocket gateway (Redis -> clients, 500 ms/symbol batching)
 services/workers         ingest (provider -> Redis), instrument-master job (BullMQ, 08:00 IST)
-apps/mobile              Expo app (M1). May import only packages/domain + packages/config types.
+apps/mobile              Expo app (M1). May import only @app/domain (guarded).
 config/                  app, market_calendar, tax, charges, score_weights, banned-copy, log-allowlist
 fixtures/replay/         replay days (synthetic until real recordings, D-002)
 db/migrations/           plain SQL, applied in order by scripts/migrate.mjs

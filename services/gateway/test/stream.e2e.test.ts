@@ -16,7 +16,7 @@ import { Gateway } from '../src/gateway.js';
 
 const url = process.env.TEST_REDIS_URL!;
 const quiet = createLogger('e2e', new Writable({ write(_c, _e, cb) { cb(); } }));
-const cal = loadMarketCalendar().at('2026-12-08').value;
+const cal = loadMarketCalendar();
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => { while (cleanup.length) await cleanup.pop()!(); });
 
@@ -30,7 +30,7 @@ async function stack(opts: { scenario?: FaultEvent[]; staleAfterSec?: number; sp
   await ingest.start();
   await gw.start();
   cleanup.push(async () => { await gw.stop(); await ingest.stop(); redis.forEach((x) => x.disconnect()); r.disconnect(); });
-  return { gw, metrics };
+  return { gw, metrics, ingest };
 }
 
 async function client(port: number, keys: string[]) {
@@ -61,9 +61,9 @@ describe('stream path e2e (mock replay, 10x)', () => {
       expect(q.asOf).toMatch(/Z$/);
       expect(q.ltp).toMatch(/^\d+(\.\d{1,4})?$/);
     }
-    // throttle: server send times per key at least 500 ms apart (skip the subscribe snapshot)
+    // throttle: server send times per key at least 500 ms apart, including the subscribe snapshot
     for (const k of keys) {
-      const ts = qs.filter((x) => x.q.key === k).slice(1).map((x) => x.sentAt);
+      const ts = qs.filter((x) => x.q.key === k).map((x) => x.sentAt);
       for (let i = 1; i < ts.length; i++) expect(ts[i]! - ts[i - 1]!).toBeGreaterThanOrEqual(500);
     }
     // batching: at least one message carried several symbols
@@ -120,5 +120,62 @@ describe('first paint', () => {
     const first = quotes(msgs).find((x) => x.q.key === 'NSE:MARUTI');
     expect(first).toBeDefined();
     expect(first!.at - t0).toBeLessThan(1000);
+  });
+});
+
+describe('robustness (review findings 1, 2, 7)', () => {
+  it('malformed client messages get an error and the gateway keeps serving', async () => {
+    const { gw } = await stack();
+    const { ws, msgs } = await client(gw.port, ['NSE:WIPRO']);
+    for (const bad of ['null', '"x"', '42', '{}', '{"op":"sub"}', '{"op":"sub","keys":[1]}', 'not json']) ws.send(bad);
+    await sleep(2500);
+    const errors = msgs.map((x) => x.m).filter((m) => m.type === 'error');
+    expect(errors.length).toBe(7);
+    const before = quotes(msgs).length;
+    await sleep(2000);
+    expect(quotes(msgs).length).toBeGreaterThan(before);
+  });
+
+  it('unknown instrument keys are rejected and do not reach ingest', async () => {
+    const { gw, ingest } = await stack();
+    const { msgs } = await client(gw.port, ['NSE:ZZZ']);
+    await sleep(800);
+    expect(msgs.map((x) => x.m)).toContainEqual({ type: 'error', code: 'unknown_keys', msg: 'NSE:ZZZ' });
+    expect(ingest.keys).not.toContain('NSE:ZZZ');
+    const r = new Redis(url);
+    expect(await r.hget('watch:refcount', 'NSE:ZZZ')).toBeNull();
+    r.disconnect();
+  });
+
+  it('metrics carry real values: sockets, fan-out, send lag, ingest lag', async () => {
+    const { gw, metrics } = await stack();
+    await client(gw.port, ['NSE:NTPC', 'IDX:NIFTY 50']);
+    await sleep(3000);
+    const j = await metrics.registry.getMetricsAsJSON();
+    const val = (name: string) => j.find((m) => m.name === name)!.values as { value: number; labels: Record<string, string>; metricName?: string }[];
+    expect(val('ws_sockets')[0]!.value).toBe(1);
+    expect(val('fanout_ms').find((v) => v.metricName === 'fanout_ms_count')!.value).toBeGreaterThan(0);
+    expect(val('tick_lag_ms').find((v) => v.metricName === 'tick_lag_ms_count' && v.labels.stage === 'gateway_send')!.value).toBeGreaterThan(0);
+    expect(val('tick_lag_ms').find((v) => v.metricName === 'tick_lag_ms_count' && v.labels.stage === 'ingest')!.value).toBeGreaterThan(0);
+    expect(val('ticks_in_total')[0]!.value).toBeGreaterThan(0);
+  });
+});
+
+describe('ordering (review finding 4)', () => {
+  it('an older value never overwrites a newer cached quote', async () => {
+    await stack();
+    const r = new Redis(url);
+    const sub = new Redis(url);
+    const seen: string[] = [];
+    await sub.subscribe('ticks');
+    sub.on('message', (_c, m) => { const t = JSON.parse(m) as { key: string; ltp: string }; if (t.key === 'NSE:TEST') seen.push(t.ltp); });
+    const script = (await import('../../workers/src/ingest.js')).PUBLISH_IF_NEWER;
+    const pub = (ltp: string, asOf: string) => r.eval(script, 1, 'q:NSE:TEST', JSON.stringify({ key: 'NSE:TEST', ltp, asOf }), asOf, 'ticks');
+    expect(await pub('101', '2026-12-08T05:00:02.000Z')).toBe(1);
+    expect(await pub('100', '2026-12-08T05:00:01.000Z')).toBe(0); // late snapshot
+    await sleep(100);
+    expect(JSON.parse((await r.get('q:NSE:TEST'))!)).toMatchObject({ ltp: '101' });
+    expect(seen).toEqual(['101']);
+    r.disconnect(); sub.disconnect();
   });
 });

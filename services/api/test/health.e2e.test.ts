@@ -47,9 +47,11 @@ describe('/health/feed drives the Live/Delayed/Closed badge', () => {
 });
 
 describe('metrics + instruments', () => {
-  it('/metrics exposes the required series', async () => {
-    const r = await get('/metrics');
-    for (const m of ['tick_lag_ms', 'ws_sockets', 'fanout_ms', 'alert_lag_ms', 'stale_symbols']) expect(r.body as string).toContain(m);
+  it('/metrics is not served on the public API port', async () => {
+    expect((await get('/metrics')).status).toBe(404);
+  });
+  it('repeated query params are a 400, not a 500', async () => {
+    expect((await get('/instruments?q=a&q=b')).status).toBe(400);
   });
   it('/instruments finds by symbol or name with source + as-of', async () => {
     const r = await get('/instruments?q=infos');

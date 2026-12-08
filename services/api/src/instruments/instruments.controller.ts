@@ -9,7 +9,8 @@ export class InstrumentsController {
   constructor(@Inject(PG) private readonly db: Pool) {}
 
   @Get()
-  async list(@Query('q') q = '', @Query('limit') limitRaw = '20') {
+  async list(@Query('q') q: unknown = '', @Query('limit') limitRaw: unknown = '20') {
+    if (typeof q !== 'string' || typeof limitRaw !== 'string') throw new BadInput('invalid_query');
     const limit = Number.parseInt(limitRaw, 10);
     if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100 || q.length > 40) throw new BadInput('invalid_query');
     const like = `%${q.replace(/[%_\\]/g, '\\$&').toUpperCase()}%`;

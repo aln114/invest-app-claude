@@ -19,6 +19,8 @@ export interface Instrument {
   lotSize: number;
   tickSize: string;
   sector: string | null;
+  source: string;
+  asOf: string;
 }
 
 export interface Tick {
@@ -64,7 +66,7 @@ export interface IndexQuote {
 }
 
 export type Interval = '1m' | '1d';
-export interface Candle { ts: string; open: string; high: string; low: string; close: string; volume: number }
+export interface Candle { ts: string; open: string; high: string; low: string; close: string; volume: number; source: string; asOf: string }
 
 export type FeedStatus = 'connecting' | 'connected' | 'disconnected' | 'closed';
 export interface StreamHooks {
