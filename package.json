@@ -15,7 +15,7 @@
     "guards": "node scripts/gate.mjs --only guards",
     "services:up": "bash scripts/services-up.sh",
     "db:migrate": "node scripts/migrate.mjs",
-    "replay:generate": "node scripts/gen-replay.mjs",
+    "replay:generate": "node scripts/gen-replay.mjs && sha256sum fixtures/replay/days/* > fixtures/replay/SHA256SUMS",
     "dev:mock": "bash scripts/dev-mock.sh"
   },
   "devDependencies": {

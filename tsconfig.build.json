@@ -3,6 +3,7 @@
   "references": [
     { "path": "packages/domain" },
     { "path": "packages/config" },
-    { "path": "packages/observability" }
+    { "path": "packages/observability" },
+    { "path": "packages/provider" }
   ]
 }

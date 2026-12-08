@@ -90,6 +90,12 @@ export class Money {
     return this.#d.toFixed(MAX_SCALE);
   }
 
+  /** Exact canonical decimal string for I/O boundaries (e.g. provider payloads). Never rounds. */
+  toCanonicalString(): string {
+    if (this.#d.decimalPlaces() > MAX_SCALE) throw new RangeError(`scale > ${MAX_SCALE} dp; refusing to round before display`);
+    return this.#d.toFixed();
+  }
+
   valueOf(): never { throw new TypeError('Money cannot be used as a primitive; use Money methods'); }
   toString(): never { throw new TypeError('Money has no implicit string form; use formatINR or toStorageString'); }
   toJSON(): never { throw new TypeError('Serialise Money explicitly with toStorageString()'); }

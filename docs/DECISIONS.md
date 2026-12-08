@@ -56,3 +56,11 @@ D-013 | 2026-12-08 | NUMERIC(18,4) storage vs "round only in display": derived v
 pro-rata net proceeds (17,479.1666...) have > 4 dp. | Store only inputs (prices, charges,
 quantities), which are <= 4 dp; derived values are recomputed on read. toStorageString() throws
 on > 4 dp instead of rounding. | Store derived values rounded (violates rule) or as TEXT.
+
+D-014 | 2026-12-08 | Spec tile "NIFTY MIDCAP" names no specific index. | NIFTY MIDCAP 100 (key
+"IDX:NIFTY MIDCAP 100"). | NIFTY Midcap 150 / Midcap Select. Changeable in instrument master.
+
+D-015 | 2026-12-08 | Provider Tick/Quote shape. | Prices are canonical decimal strings at the
+provider boundary; `change` is exact (ltp - prevClose); percentages are computed only in the
+display layer (no rounding outside display). Staleness hooks: onStatus + onHeartbeat (D-003).
+Instrument key format "<NSE|BSE|IDX>:<SYMBOL>". | Provider-computed rounded change %.
