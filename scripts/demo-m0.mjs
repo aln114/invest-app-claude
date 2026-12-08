@@ -10,7 +10,7 @@ const WebSocket = require('ws');
 execSync('bash scripts/services-up.sh', { stdio: 'ignore' });
 execSync('node scripts/migrate.mjs', { stdio: 'inherit' });
 execSync('redis-cli flushdb', { stdio: 'ignore' });
-const env = { ...process.env, MARKET_PROVIDER: 'mock', REPLAY_SPEED: '10', REPLAY_SCENARIO: 'reconnect', REPLAY_START_AT_SEC: '1800',
+const env = { ...process.env, MARKET_PROVIDER: 'mock', OTP_SENDER: 'dev', REPLAY_SPEED: '10', REPLAY_SCENARIO: 'reconnect', REPLAY_START_AT_SEC: '1800',
   JWT_SECRET: randomBytes(32).toString('base64'), PII_HMAC_KEY: randomBytes(32).toString('base64'), PII_ENC_KEY: randomBytes(32).toString('base64'),
   API_PORT: '3100', GATEWAY_PORT: '3101', GATEWAY_METRICS_PORT: '9191' };
 const procs = ['workers', 'gateway', 'api'].map((s) => spawn('node', [`services/${s}/dist/main.js`], { env, stdio: ['ignore', 'ignore', 'inherit'] }));
