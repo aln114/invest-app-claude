@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Hard rule: no commit unless `pnpm gate` passes.
+set -o pipefail
+pnpm -s gate > /tmp/gate-precommit.log 2>&1 || { tail -20 /tmp/gate-precommit.log; echo "pre-commit: GATE RED, commit refused"; exit 1; }
+tail -1 /tmp/gate-precommit.log

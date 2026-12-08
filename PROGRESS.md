@@ -11,6 +11,8 @@ Status: IN PROGRESS
   gitleaks (+PAN/phone/OTP/email/broker-key rules), log redaction; 37 planted-violation tests
 - T0.4 MockProvider: 3 synthetic days (D-002), 1/10/100x, scenarios normal/reconnect/gaps/stale,
   manual scheduler; provider contract suite (packages/provider/test/contract.ts)
+- T0.5 migrations 0001 (+checksum-locked runner), services-up (compose or native, D-005),
+  docker-compose, Dockerfile, .env.example, CI workflow; schema-convention e2e tests
 
 ## Next
 T0.1 skeleton/context/gate -> T0.2 Money+config -> T0.3 guards -> T0.4 mock provider ->
@@ -23,6 +25,6 @@ T0.5 DB/compose/CI -> T0.6 stream e2e -> T0.7 auth -> T0.8 instruments/health/lo
 - Confirm D-001 (goldens per milestone)
 
 ## Last gate output
-2026-12-08 T0.4: GREEN, 7 guards + build + 87 tests. e2e n/a until T0.6.
+2026-12-08 T0.5: GREEN, 7 guards + build + 87 tests + 5 e2e (schema).
 
 ## Notes for next session

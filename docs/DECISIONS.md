@@ -64,3 +64,16 @@ D-015 | 2026-12-08 | Provider Tick/Quote shape. | Prices are canonical decimal s
 provider boundary; `change` is exact (ltp - prevClose); percentages are computed only in the
 display layer (no rounding outside display). Staleness hooks: onStatus + onHeartbeat (D-003).
 Instrument key format "<NSE|BSE|IDX>:<SYMBOL>". | Provider-computed rounded change %.
+
+D-016 | 2026-12-08 | DPDP + "never log PII": how to store phone/email. | users holds HMAC-SHA256
+(keyed, for lookup/uniqueness) + AES-256-GCM ciphertext (for sending OTPs). Keys from env, never
+in repo. | Plain text with column encryption at the DB layer only.
+
+D-017 | 2026-12-08 | M0 schema scope. | M0 creates users, consents, refresh_sessions,
+config_versions, instruments, quotes_latest, candles_1m. Remaining tables arrive with their
+milestone as new migrations (applied migrations are checksum-locked). | All tables now.
+
+D-018 | 2026-12-08 | Incident: commit 28fb505 was created while the gate was red (gate output was
+piped through `tail`, masking the exit code). | Fixed the lint error and amended that unpushed
+commit after a green gate; added .githooks/pre-commit that runs `pnpm gate` and refuses the
+commit on red (`git config core.hooksPath .githooks`; documented in CLAUDE.md). | Rely on discipline.

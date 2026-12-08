@@ -50,6 +50,7 @@ pnpm install
 pnpm services:up      # local Postgres 16 + Redis 7 (native here; docker compose elsewhere)
 pnpm db:migrate
 pnpm gate             # guards, typecheck, tests (unit/golden/property/contract/guard-plants), e2e
+git config core.hooksPath .githooks   # pre-commit runs the gate (D-018)
 pnpm dev:mock         # api + gateway + workers on replay; REPLAY_SPEED=1|10|100, REPLAY_SCRIPT=gaps
 pnpm replay:generate  # regenerate synthetic replay fixtures (deterministic seed)
 
