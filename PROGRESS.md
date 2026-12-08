@@ -7,6 +7,8 @@ Status: IN PROGRESS
 - T0.1 skeleton, context files, task cards M0-M7, gate runner (scripts/gate.mjs)
 - T0.2 Money (opaque decimal, D-012/13), display formatting (HALF_UP, Indian grouping), versioned
   config loader (effective_from + stamp), market status, seed configs; tax/charges UNFILLED
+- T0.3 guards: local/no-float-money (typed ESLint), copy (en+hi), no-literals, client-import,
+  gitleaks (+PAN/phone/OTP/email/broker-key rules), log redaction; 37 planted-violation tests
 
 ## Next
 T0.1 skeleton/context/gate -> T0.2 Money+config -> T0.3 guards -> T0.4 mock provider ->
@@ -19,6 +21,6 @@ T0.5 DB/compose/CI -> T0.6 stream e2e -> T0.7 auth -> T0.8 instruments/health/lo
 - Confirm D-001 (goldens per milestone)
 
 ## Last gate output
-2026-12-08 T0.2: GREEN (context limits, eslint, build, tsc tests, 33 tests). Guards pending T0.3.
+2026-12-08 T0.3: GREEN, all 7 guards + build + tests (73 tests). e2e n/a until T0.6.
 
 ## Notes for next session

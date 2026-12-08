@@ -19,15 +19,18 @@
     "dev:mock": "bash scripts/dev-mock.sh"
   },
   "devDependencies": {
+    "@app/eslint-plugin-local": "workspace:*",
     "@eslint/js": "^9.39.5",
     "@swc/core": "^1.16.30",
     "@types/node": "^22.20.7",
+    "@typescript-eslint/utils": "^8.75.0",
     "eslint": "^9.39.5",
     "fast-check": "^4.11.0",
-    "typescript": "^5.9.3",
+    "typescript": "5",
     "typescript-eslint": "^8.75.0",
     "unplugin-swc": "^2.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "yaml": "^2.9.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

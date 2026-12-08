@@ -2,5 +2,6 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "noEmit": true, "composite": false, "declaration": false,
     "paths": { "@app/*": ["./packages/*/src/index.ts"] } },
+  "exclude": ["**/dist/**", "**/node_modules/**"],
   "include": ["packages/*/src", "packages/*/test", "services/*/src", "services/*/test", "apps/*/src", "apps/*/test", "test", "vitest*.ts"]
 }

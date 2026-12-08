@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
+import local from '@app/eslint-plugin-local';
 
 export default tseslint.config(
   { ignores: ['**/dist/**', '**/node_modules/**', 'coverage/**', 'fixtures/**', 'test/guards/fixtures/**'] },
@@ -14,6 +15,21 @@ export default tseslint.config(
       // Floats on prices: parseFloat / Number() / unary + are banned in domain + services + app code.
       'no-restricted-globals': ['error', { name: 'parseFloat', message: 'Use Money.of(string). Floats are banned for money.' }],
       'no-restricted-properties': ['error', { object: 'Number', property: 'parseFloat', message: 'Use Money.of(string).' }],
+    },
+  },
+  {
+    // Money guard: production source only (tests deliberately poke at runtime protections).
+    files: ['packages/*/src/**/*.ts', 'services/*/src/**/*.ts', 'apps/*/src/**/*.ts', 'apps/*/src/**/*.tsx'],
+    plugins: { local },
+    rules: { 'local/no-float-money': 'error' },
+  },
+  {
+    // Client may not import server code, provider adapters or vendor SDKs (see also scripts/guards/client-import.mjs).
+    files: ['apps/**/*.ts', 'apps/**/*.tsx'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [
+        { group: ['@app/provider', '@app/provider/*', '@app/observability', '@app/config', '**/services/**', '@nestjs/*', 'ioredis', 'pg', 'bullmq', 'smartapi*', 'kiteconnect*', 'growwapi*', '@angel-one/*'], message: 'Client must not import server code, providers or vendor SDKs.' },
+      ] }],
     },
   },
   {
