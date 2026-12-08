@@ -6,6 +6,12 @@ export interface WireQuote {
   volume: number;
   bid: string | null;
   ask: string | null;
+  prevClose: string;
+  open: string | null;
+  high: string | null;
+  low: string | null;
+  week52High: string | null;
+  week52Low: string | null;
   source: string;
   asOf: string;
   /** true when this value came from a post-reconnect snapshot (gap fill) */

@@ -52,6 +52,8 @@ export async function startInstrumentMasterScheduler(o: { provider: MarketDataPr
   if (o.runOnStart ?? true) await queue.add('sync', {}, { removeOnComplete: 100, removeOnFail: 100 });
   return {
     queue, worker,
+    /** Run a sync now and wait for it (startup: instruments must exist before candles/quotes reference them). */
+    runNow: async () => syncInstruments(pool, o.provider),
     close: async () => { await worker.close(); await queue.close(); await pool.end(); },
   };
 }

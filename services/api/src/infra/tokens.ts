@@ -6,3 +6,5 @@ export const AUTH_CFG = Symbol('AUTH_CFG');
 export const OTP_SENDER = Symbol('OTP_SENDER');
 export const PII = Symbol('PII');
 export const PROVIDER = Symbol('PROVIDER');
+export const CLOCK = Symbol('CLOCK');
+export interface Clock { now(): Date }

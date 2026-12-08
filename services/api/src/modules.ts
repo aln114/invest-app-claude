@@ -2,5 +2,6 @@
 import type { Provider, Type } from '@nestjs/common';
 import { HealthController } from './health/health.controller.js';
 import { InstrumentsController } from './instruments/instruments.controller.js';
-export const extraControllers: Type[] = [HealthController, InstrumentsController];
+import { MarketController } from './market/market.controller.js';
+export const extraControllers: Type[] = [HealthController, InstrumentsController, MarketController];
 export const extraProviders: Provider[] = [];

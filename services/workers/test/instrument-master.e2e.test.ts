@@ -33,7 +33,7 @@ describe('instrument master', () => {
   it('is scheduled daily at 08:00 IST and runs on start', async () => {
     const url = process.env.TEST_REDIS_URL!;
     const r = new Redis(url); await r.flushdb(); r.disconnect();
-    await pool.query(`DELETE FROM instruments WHERE key <> 'NSE:OLDCO'`);
+    await pool.query(`UPDATE instruments SET active = false`);
     const events = new QueueEvents(IM_QUEUE, { connection: { url } });
     await events.waitUntilReady();
     const done = new Promise<void>((res) => events.once('completed', () => res()));

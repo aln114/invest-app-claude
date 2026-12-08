@@ -3,6 +3,7 @@
  * Tick -> Redis latest-quote cache + pub/sub. Reconnect -> snapshot gap fill. Heartbeat -> feed:state.
  */
 import type { Redis } from 'ioredis';
+import { Money } from '@app/domain';
 import type { Logger, Metrics } from '@app/observability';
 import { RK, type FeedStatus, type MarketDataProvider, type StreamHandle, type Tick, type TickMsg } from '@app/provider';
 
@@ -24,9 +25,15 @@ export interface IngestOptions {
   metrics?: Metrics;
   /** Mock: the replay clock drives the market session (dev/CI). Real providers: wall clock. */
   marketClock?: () => Date;
-  /** Always include these keys (home index tiles). */
+  /** Always include these keys (home index tiles; whole universe for the mock, D-027). */
   pinned?: string[];
+  /** Called for every delivered tick (candle aggregation). */
+  onTickHook?: (t: Tick) => void;
 }
+
+interface SessionState { prevClose: string; open: string | null; high: string | null; low: string | null; week52High: string | null; week52Low: string | null }
+const hi = (a: string | null, b: string) => (a === null || Money.of(b).gt(Money.of(a)) ? b : a);
+const lo = (a: string | null, b: string) => (a === null || Money.of(b).lt(Money.of(a)) ? b : a);
 
 export class Ingest {
   #o: IngestOptions;
@@ -39,6 +46,7 @@ export class Ingest {
   constructor(o: IngestOptions) { this.#o = o; }
 
   #known = new Set<string>();
+  #session = new Map<string, SessionState>();
 
   #safe(what: string, p: Promise<unknown>) {
     p.catch((err: unknown) => this.#o.log.error({ event: `${what}_failed`, err: err as Error }, `${what} failed`));
@@ -54,6 +62,7 @@ export class Ingest {
       onStatus: (s) => { this.#safe('status', this.#onStatus(s)); },
       onHeartbeat: (asOf) => { this.#safe('heartbeat', this.#o.redis.hset(RK.feedState, { heartbeatAt: asOf })); },
     });
+    await this.#snapshot([...this.#keys]); // first paint + session state (prev close, OHLC, 52w, depth)
     await redisSub.subscribe(RK.watchChanged);
     redisSub.on('message', (ch) => { if (ch === RK.watchChanged) this.#safe('refresh_keys', this.#refreshKeys()); });
     await this.#writeClock();
@@ -108,7 +117,10 @@ export class Ingest {
   async #snapshot(keys: string[]) {
     const res = await Promise.allSettled(keys.map(async (key) => {
       const q = await this.#o.provider.getQuote(key);
-      await this.#publish({ key, ltp: q.ltp, change: q.change, volume: q.volume, bid: q.depth?.bids[0]?.price ?? null, ask: q.depth?.asks[0]?.price ?? null, source: q.source, asOf: q.asOf, ingestTs: Date.now(), snapshot: true });
+      const st: SessionState = { prevClose: q.prevClose, open: q.open, high: q.high, low: q.low, week52High: q.week52High, week52Low: q.week52Low };
+      this.#session.set(key, st);
+      if (q.depth) await this.#o.redis.set(RK.depth(key), JSON.stringify({ ...q.depth, source: q.source, asOf: q.asOf }));
+      await this.#publish({ key, ltp: q.ltp, change: q.change, volume: q.volume, bid: q.depth?.bids[0]?.price ?? null, ask: q.depth?.asks[0]?.price ?? null, ...st, source: q.source, asOf: q.asOf, ingestTs: Date.now(), snapshot: true });
     }));
     const failed = res.filter((r) => r.status === 'rejected').length;
     if (failed) this.#o.log.warn({ event: 'snapshot_partial', count: failed }, 'some snapshots failed');
@@ -117,7 +129,17 @@ export class Ingest {
   async #onTick(t: Tick) {
     this.#o.metrics?.ticksIn.inc({ provider: this.#o.provider.id });
     this.#o.metrics?.tickLag.observe({ stage: 'ingest' }, Date.now() - Date.parse(t.asOf));
-    await this.#publish({ key: t.key, ltp: t.ltp, change: t.change, volume: t.volume, bid: t.bid, ask: t.ask, source: t.source, asOf: t.asOf, ingestTs: Date.now() });
+    this.#o.onTickHook?.(t);
+    const prevClose = Money.of(t.ltp).minus(Money.of(t.change)).toCanonicalString();
+    let st = this.#session.get(t.key);
+    if (!st || !Money.of(st.prevClose).equals(Money.of(prevClose))) {
+      // first tick, or a new session (prev close moved): restart the day's OHLC from this trade
+      st = { prevClose, open: t.ltp, high: t.ltp, low: t.ltp, week52High: st?.week52High ?? null, week52Low: st?.week52Low ?? null };
+      this.#session.set(t.key, st);
+    } else {
+      st.open ??= t.ltp; st.high = hi(st.high, t.ltp); st.low = lo(st.low, t.ltp);
+    }
+    await this.#publish({ key: t.key, ltp: t.ltp, change: t.change, volume: t.volume, bid: t.bid, ask: t.ask, ...st, source: t.source, asOf: t.asOf, ingestTs: Date.now() });
   }
 
   /** Write + publish only if not older than the cached value (a late snapshot never overwrites a newer tick). */

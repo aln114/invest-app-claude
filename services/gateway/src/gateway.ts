@@ -149,7 +149,7 @@ export class Gateway {
   }
 
   #wire(t: TickMsg): WireQuote {
-    return { key: t.key, ltp: t.ltp, change: t.change, volume: t.volume, bid: t.bid, ask: t.ask, source: t.source, asOf: t.asOf, ...(t.snapshot ? { snapshot: true } : {}) };
+    return { key: t.key, ltp: t.ltp, change: t.change, volume: t.volume, bid: t.bid, ask: t.ask, prevClose: t.prevClose, open: t.open, high: t.high, low: t.low, week52High: t.week52High, week52Low: t.week52Low, source: t.source, asOf: t.asOf, ...(t.snapshot ? { snapshot: true } : {}) };
   }
 
   #flush() {

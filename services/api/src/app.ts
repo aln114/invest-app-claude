@@ -14,12 +14,13 @@ import { OtpService } from './auth/otp.service.js';
 import type { PiiCrypto } from './auth/pii.js';
 import { TokenService } from './auth/token.service.js';
 import { UsersService } from './auth/users.service.js';
-import { AUTH_CFG, LOG, METRICS, OTP_SENDER, PG, PII, PROVIDER, REDIS } from './infra/tokens.js';
+import { AUTH_CFG, CLOCK, LOG, METRICS, OTP_SENDER, PG, PII, PROVIDER, REDIS, type Clock } from './infra/tokens.js';
 import { extraControllers, extraProviders } from './modules.js';
 
 export interface ApiDeps {
   pg: Pool; redis: Redis; log: Logger; metrics: Metrics; auth: AuthConfig; otpSender: OtpSender; pii: PiiCrypto;
   provider?: MarketDataProvider;
+  clock?: Clock;
 }
 
 @Module({})
@@ -31,7 +32,7 @@ class ApiModule {
       providers: [
         { provide: PG, useValue: d.pg }, { provide: REDIS, useValue: d.redis }, { provide: LOG, useValue: d.log },
         { provide: METRICS, useValue: d.metrics }, { provide: AUTH_CFG, useValue: d.auth }, { provide: OTP_SENDER, useValue: d.otpSender },
-        { provide: PII, useValue: d.pii }, { provide: PROVIDER, useValue: d.provider ?? null },
+        { provide: PII, useValue: d.pii }, { provide: PROVIDER, useValue: d.provider ?? null }, { provide: CLOCK, useValue: d.clock ?? { now: () => new Date() } },
         OtpService, TokenService, UsersService, AuthGuard, ...extraProviders,
       ],
     };
@@ -42,5 +43,7 @@ export async function createApi(d: ApiDeps): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(ApiModule.with(d), { logger: false });
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
+  // The app (Expo web/dev) calls the API from another origin; no cookies are used (bearer tokens).
+  app.enableCors({ origin: true, credentials: false });
   return app;
 }

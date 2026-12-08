@@ -115,3 +115,21 @@ Deferred: none.
 D-025 | 2026-12-08 | Human approval. | M0 APPROVED by the human on 2026-12-08 17:29 IST. D-001
 CONFIRMED: domain-truth goldens join the gate in the milestone that implements them (M3
 portfolio, M4 IPO, M5 scores); full set mandatory from M5. | -
+
+D-026 | 2026-12-08 | Where the app gets market status, movers, quotes and charts (it may import
+only @app/domain). | API endpoints over Redis cache + candles_1m: /app-config, /market/status
+(replay clock for the mock), /market/movers, /quotes/:key (+ depth snapshot), /candles/:key
+(1D = 1-min bars of the latest IST session; 1W 15-min, 1M 1-hour, 3M/1Y daily, 5Y weekly via
+date_bin), /instruments/:key/fundamentals (available:false until a vendor is documented). | App
+computes status from config (would need the config package on device).
+
+D-027 | 2026-12-08 | Movers need quotes for the whole universe, but real providers stream only
+watched symbols (licence + rate limits). | Mock streams its whole universe (26 instruments);
+real providers stream watched keys + home indices; vendor movers endpoints decide the real-feed
+design in M2/M7. Quotes now carry prev close, session OHLC and 52-week range (ingest-maintained;
+prev close = ltp - change, exact). | Separate snapshot polling per symbol.
+
+D-028 | 2026-12-08 | M1 charts need 1-minute candles, listed under M2 (T2.5). | Pulled the candle
+writer forward: ingest ticks -> 1-min buckets (as-of minute, cumulative-volume deltas, late ticks
+from older minutes ignored) upserted every 2 s; provider history backfilled on start. Timescale
+hypertable/continuous aggregates remain M2. | Static fixture charts.
