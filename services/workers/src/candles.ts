@@ -15,6 +15,7 @@ export class CandleWriter {
   #closed: Bucket[] = [];
   #baseVol = new Map<string, number>();
   #timer: NodeJS.Timeout | null = null;
+  #flushing: Promise<number> | null = null;
 
   constructor(private readonly pool: pg.Pool, private readonly log: Logger, private readonly flushEveryMs = 2000) {}
 
@@ -39,13 +40,32 @@ export class CandleWriter {
     b.close = t.ltp; b.volume = vol; b.cumEnd = t.volume; b.asOf = t.asOf; b.dirty = true;
   };
 
+  /** One flush at a time; rows are re-queued if the write fails (no lost minutes). */
   async flush(): Promise<number> {
-    const rows = [...this.#closed, ...[...this.#cur.values()].filter((b) => b.dirty)];
+    while (this.#flushing) await this.#flushing.catch(() => 0);
+    this.#flushing = this.#flushOnce();
+    try { return await this.#flushing; } finally { this.#flushing = null; }
+  }
+
+  async #flushOnce(): Promise<number> {
+    const closed = this.#closed;
+    const live = [...this.#cur.values()].filter((b) => b.dirty);
+    const rows = [...closed, ...live];
     this.#closed = [];
     if (!rows.length) return 0;
-    rows.forEach((b) => { b.dirty = false; });
-    await upsertCandles(this.pool, rows.map((b) => ({ key: b.key, ts: new Date(b.ts).toISOString(), open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, source: b.source, asOf: b.asOf })));
+    live.forEach((b) => { b.dirty = false; });
+    try {
+      await this.#write(rows);
+    } catch (e) {
+      this.#closed = [...closed, ...this.#closed];
+      live.forEach((b) => { b.dirty = true; });
+      throw e;
+    }
     return rows.length;
+  }
+
+  async #write(rows: Bucket[]): Promise<void> {
+    await upsertCandles(this.pool, rows.map((b) => ({ key: b.key, ts: new Date(b.ts).toISOString(), open: b.open, high: b.high, low: b.low, close: b.close, volume: b.volume, source: b.source, asOf: b.asOf })));
   }
 }
 

@@ -6,13 +6,13 @@ import { useI18n } from '../i18n';
 import { space, useTheme } from '../theme';
 
 /** Tiny trend line for index tiles (react-native-svg; plot coordinates are display-only). */
-export function Sparkline({ closes, up, width = 96, height = 28 }: { closes: string[]; up: boolean; width?: number; height?: number }) {
+export function Sparkline({ closes, up, stale, width = 96, height = 28 }: { closes: string[]; up: boolean; stale?: boolean; width?: number; height?: number }) {
   const c = useTheme();
   if (closes.length < 2) return <View style={{ width, height }} />;
   const ys = closes.map(chartValue);
   const min = Math.min(...ys), max = Math.max(...ys), span = max - min || 1;
   const pts = ys.map((y, i) => `${(i / (ys.length - 1)) * width},${height - ((y - min) / span) * height}`).join(' ');
-  return <Svg testID="sparkline" width={width} height={height}><Polyline points={pts} fill="none" stroke={up ? c.gain : c.loss} strokeWidth={1.5} /></Svg>;
+  return <Svg testID="sparkline" width={width} height={height}><Polyline points={pts} fill="none" stroke={stale ? c.stale : up ? c.gain : c.loss} strokeWidth={1.5} /></Svg>;
 }
 
 export const RANGES: ChartRange[] = ['1D', '1W', '1M', '3M', '1Y', '5Y'];

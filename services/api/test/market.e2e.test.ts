@@ -23,12 +23,12 @@ const redis = new Redis(url);
 const subs = [new Redis(url), new Redis(url)];
 const now = new Date('2026-12-08T05:00:00Z');
 let app: INestApplication; let base = ''; let ingest: Ingest; let sch: ManualScheduler;
-type Mover = WireQuote & { name: string };
+type Mover = WireQuote & { name: string; symbol: string };
 interface Movers { items: Mover[] }
 interface QuoteResp { instrument: { key: string; name: string }; quote: WireQuote; depth: { bids: unknown[]; source: string; asOf: string } }
 interface Candles { candles: { ts: string }[]; source: string | null }
 interface Search { items: { key: string }[] }
-interface Status { status: string; orderEntry?: boolean; source: string; stamp: string }
+interface Status { status: string; orderEntry?: boolean; source: string; stamp: string; holidaysVerified: boolean }
 const get = async <T = Record<string, unknown>>(p: string) => { const r = await fetch(`${base}${p}`); return { status: r.status, body: await r.json() as T }; };
 
 beforeAll(async () => {
@@ -74,6 +74,16 @@ describe('movers, quotes, candles, search', () => {
     expect(r.depth.bids).toHaveLength(5);
     expect(r.depth.source).toBe('mock:synthetic-replay');
     expect((await get(`/quotes/${encodeURIComponent('NSE:NOPE')}`)).status).toBe(400);
+  });
+
+  it('movers skip unusable cache entries and list each company once (NSE preferred)', async () => {
+    await redis.set(RK.quote('NSE:ITC'), JSON.stringify({ key: 'NSE:ITC', ltp: '400', change: '1', volume: 1, asOf: '2026-12-08T05:00:00.000Z', source: 'old' }));
+    const r = await get<Movers>('/market/movers?type=active&limit=50');
+    expect(r.status).toBe(200);
+    const syms = r.body.items.map((i) => i.symbol);
+    expect(new Set(syms).size).toBe(syms.length);
+    expect(r.body.items.find((i) => i.symbol === 'RELIANCE')?.key).toBe('NSE:RELIANCE');
+    expect(syms).not.toContain('ITC');
   });
 
   it('depth snapshots refresh for symbols users are watching', async () => {
@@ -130,6 +140,7 @@ describe('GET /market/status: correct badge for every session (M1 gate)', () => 
     if (orderEntry !== undefined) expect(r.body.orderEntry).toBe(orderEntry);
     expect(r.body.source).toBe('config/market_calendar.yaml');
     expect(r.body.stamp).toMatch(/^market_calendar@/);
+    expect(r.body.holidaysVerified).toBe(false); // config/market_calendar.yaml: verified: false (D-010)
   });
 });
 

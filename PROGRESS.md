@@ -1,12 +1,12 @@
 # PROGRESS (max 80 lines; archive to docs/history/)
 
 Milestone: M1 — Home + stock detail on mock (M0 approved 2026-12-08, D-025)
-Status: IN PROGRESS
+Status: DONE (tag m1-done), awaiting human approval
 
 ## Done
-- M1 (in progress): server endpoints (status, movers, quotes, candles, fuzzy search) + candle writer;
-  Expo app: Home, Stock detail, Search; data layer; en/hi; dark mode; 32 app tests; app e2e
-  (tick-to-screen p95 ~300-500 ms; stale badge 60.6-60.7 s after last heartbeat)
+- M1 DONE: market endpoints + candle writer; Expo Home/Stock/Search; en/hi, dark; 42 app tests + 12
+  compliance snapshots; app e2e tick-to-screen p95 300-860 ms (<1 s), stale badge 60.4-60.8 s;
+  reviewer: 16 findings fixed or accepted (D-033)
 - T0.1 skeleton, context files, task cards M0-M7, gate runner (scripts/gate.mjs)
 - T0.2 Money (opaque decimal, D-012/13), display formatting (HALF_UP, Indian grouping), versioned
   config loader (effective_from + stamp), market status, seed configs; tax/charges UNFILLED
@@ -26,12 +26,13 @@ Status: IN PROGRESS
 - T0.9 milestone gate + scripted demo (pnpm demo:m0: PASS) + reviewer pass: 13 findings fixed (D-023)
 
 ## Next
-T1.1 Expo scaffold -> T1.2 status badge -> T1.3 home -> T1.4 stock detail -> T1.5 states -> T1.6 search
+M2 after approval; needs docs/vendors for Angel One/Groww (escalation)
 
 ## Blocked / escalations open
 - App name; git remote/repo home; OTP provider; Google OAuth client ID (D-008, D-011)
 - tax.yaml + charges.yaml values (before M3); holiday circulars (D-010)
-- Real tick recordings (D-002); vendor docs before M2; Hindi banned-list review (D-009)
+- Real tick recordings (D-002); vendor docs before M2; Hindi review of all app strings (D-009)
+- Fundamentals/corporate actions/news vendor (D-034); tick-to-screen margin thin under load (watch in M2)
 
 ## Last gate output
 2026-12-08 M0: GREEN, 7 guards + build + 100 tests + 33 e2e. Demo PASS (p95 tick-to-client ~250-460 ms).

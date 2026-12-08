@@ -21,6 +21,6 @@ export type FeedBadgeWire = 'LIVE' | 'DELAYED' | 'CLOSED';
 export type ClientMsg = { op: 'sub'; keys: string[] } | { op: 'unsub'; keys: string[] } | { op: 'ping' };
 export type ServerMsg =
   | { type: 'batch'; sentAt: string; quotes: WireQuote[] }
-  | { type: 'feed'; badge: FeedBadgeWire; heartbeatAt: string | null; session: string; source: string }
+  | { type: 'feed'; badge: FeedBadgeWire; heartbeatAt: string | null; /** age of heartbeatAt on the server's clock when sent */ heartbeatAgeMs: number | null; session: string; source: string }
   | { type: 'error'; code: string; msg: string }
   | { type: 'pong' };

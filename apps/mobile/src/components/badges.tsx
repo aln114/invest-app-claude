@@ -5,18 +5,21 @@ import { useI18n, type MsgKey } from '../i18n';
 import { space, useTheme } from '../theme';
 
 /** Session badge from config/market_calendar.yaml via /market/status. */
-export function MarketStatusBadge({ s }: { s: Pick<MarketStatusResp, 'status' | 'orderEntry' | 'label'> }) {
+export function MarketStatusBadge({ s }: { s: Pick<MarketStatusResp, 'status' | 'orderEntry' | 'label'> & { holidaysVerified?: boolean } }) {
   const c = useTheme();
   const { t } = useI18n();
   let text: string;
-  if (s.status === 'PRE_OPEN') text = s.label ? t('market.SPECIAL', { name: s.label }) : t(s.orderEntry ? 'market.preOpenOrders' : 'market.preOpenMatching');
+  if (s.status === 'PRE_OPEN') text = s.label ? t('market.preOpenSpecial', { name: s.label }) : t(s.orderEntry ? 'market.preOpenOrders' : 'market.preOpenMatching');
   else if (s.status === 'HOLIDAY' || s.status === 'SPECIAL') text = t(`market.${s.status}` as MsgKey, { name: s.label ?? '' });
   else text = t(`market.${s.status}` as MsgKey);
   const live = s.status === 'OPEN' || s.status === 'SPECIAL' || s.status === 'PRE_OPEN';
   return (
-    <View testID="market-status" accessibilityLabel={text} style={[st.pill, { backgroundColor: live ? c.gainBg : c.card, borderColor: c.border }]}>
-      <View style={[st.dot, { backgroundColor: live ? c.gain : c.faint }]} />
-      <Text style={{ color: live ? c.gain : c.muted, fontSize: 12 }}>{text}</Text>
+    <View style={{ gap: 2 }}>
+      <View testID="market-status" accessibilityLabel={text} style={[st.pill, { backgroundColor: live ? c.gainBg : c.card, borderColor: c.border }]}>
+        <View style={[st.dot, { backgroundColor: live ? c.gain : c.faint }]} />
+        <Text style={{ color: live ? c.gain : c.muted, fontSize: 12 }}>{text}</Text>
+      </View>
+      {s.holidaysVerified === false ? <Text testID="holidays-unverified" style={{ color: c.warnText, fontSize: 11 }}>{t('market.holidaysUnverified')}</Text> : null}
     </View>
   );
 }

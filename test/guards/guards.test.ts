@@ -34,6 +34,7 @@ describe('copy guard', () => {
     ['hi Devanagari', 'apps/mobile/src/i18n/hi.json', '{"cta":"अभी खरीदें"}'],
     ['hi transliteration', 'apps/mobile/src/i18n/hi.json', '{"t":"मल्टीबैगर स्टॉक"}'],
     ['push copy in a service', 'services/workers/src/push.ts', "export const t = 'Guaranteed returns';\n"],
+    ['rendered screen snapshot', 'apps/mobile/test/__snapshots__/home.test.tsx.snap', '<Text>\n  Multibagger pick\n</Text>\n'],
   ])('catches %s', (_n, path, content) => {
     const r = run('copy-guard.mjs', tree({ [path]: content }));
     expect(r.status).toBe(1);

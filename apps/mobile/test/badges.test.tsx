@@ -15,6 +15,7 @@ describe('market status badge: every session (M1 gate)', () => {
     [{ status: 'CLOSED' }, 'Market closed', 'बाज़ार बंद'],
     [{ status: 'HOLIDAY', label: 'Diwali' }, 'Holiday: Diwali', 'अवकाश: Diwali'],
     [{ status: 'SPECIAL', label: 'Muhurat Trading' }, 'Special session: Muhurat Trading', 'विशेष सत्र: Muhurat Trading'],
+    [{ status: 'PRE_OPEN', label: 'Muhurat Trading' }, 'Pre-open · Muhurat Trading', 'प्री-ओपन · Muhurat Trading'],
   ] as const)('%o', async (s, en, hi) => {
     await r(s);
     expect(screen.getByTestId('market-status').props.accessibilityLabel).toBe(en);

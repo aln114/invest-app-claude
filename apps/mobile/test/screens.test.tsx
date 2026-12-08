@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import * as RN from 'react-native';
 import { HomeScreen } from '../src/screens/HomeScreen';
 import { SearchScreen } from '../src/screens/SearchScreen';
@@ -9,11 +9,11 @@ import { FakeWs, quote, setup, type FakeApiData } from './fixtures';
 const candles = { key: 'NSE:RELIANCE', range: '1D' as const, source: 'mock:synthetic-replay', asOf: '2026-12-08T05:00:00.000Z',
   candles: [0, 1, 2].map((i) => ({ ts: `2026-12-08T04:0${i}:00.000Z`, open: '1700.00', high: '1710.00', low: '1690.00', close: `170${i}.00`, volume: 10 })) };
 const detail = (over: Partial<FakeApiData> = {}): FakeApiData => ({
-  quote: { instrument: { key: 'NSE:RELIANCE', symbol: 'RELIANCE', name: 'Reliance Industries', exchange: 'NSE', segment: 'EQ', lotSize: 1, tickSize: '0.05', sector: 'Energy', source: 'mock:synthetic-replay', asOf: '' },
+  quote: { serverTime: new Date().toISOString(), instrument: { key: 'NSE:RELIANCE', symbol: 'RELIANCE', name: 'Reliance Industries', exchange: 'NSE', segment: 'EQ', lotSize: 1, tickSize: '0.05', sector: 'Energy', source: 'mock:synthetic-replay', asOf: '' },
     quote: quote({ key: 'NSE:RELIANCE' }), depth: { bids: [{ price: '1719.95', qty: 100, orders: 1 }], asks: [{ price: '1720.05', qty: 200, orders: 2 }], source: 'mock:synthetic-replay', asOf: new Date().toISOString() } },
   candles, ...over,
 });
-const liveFeed = () => { FakeWs.last!.open(); FakeWs.last!.push({ type: 'feed', badge: 'LIVE', heartbeatAt: new Date().toISOString(), session: 'OPEN', source: 'mock' }); };
+const liveFeed = () => { FakeWs.last!.open(); FakeWs.last!.push({ type: 'feed', badge: 'LIVE', heartbeatAt: new Date().toISOString(), heartbeatAgeMs: 0, session: 'OPEN', source: 'mock' }); };
 
 describe('StockScreen', () => {
   it('shows LTP, change, source + as-of, stats, depth, chart and the not-available fundamentals', async () => {
@@ -41,7 +41,7 @@ describe('StockScreen', () => {
     await render(<StockScreen instrumentKey="NSE:RELIANCE" />, { wrapper });
     await act(() => {
       FakeWs.last!.open();
-      FakeWs.last!.push({ type: 'feed', badge: 'LIVE', heartbeatAt: new Date(Date.now() - 61_000).toISOString(), session: 'OPEN', source: 'mock' });
+      FakeWs.last!.push({ type: 'feed', badge: 'LIVE', heartbeatAt: new Date(Date.now() - 61_000).toISOString(), heartbeatAgeMs: 61_000, session: 'OPEN', source: 'mock' });
     });
     await waitFor(() => expect(screen.getByTestId('feed-badge').props.accessibilityLabel).toBe('feed:DELAYED'), { timeout: 2500 });
     expect(screen.getByTestId('stale-banner')).toBeTruthy();
@@ -51,7 +51,7 @@ describe('StockScreen', () => {
   it('market closed: Closed badge, closed note, no stale warning', async () => {
     const { wrapper } = setup(detail());
     await render(<StockScreen instrumentKey="NSE:RELIANCE" />, { wrapper });
-    await act(() => { FakeWs.last!.open(); FakeWs.last!.push({ type: 'feed', badge: 'CLOSED', heartbeatAt: null, session: 'CLOSED', source: 'mock' }); });
+    await act(() => { FakeWs.last!.open(); FakeWs.last!.push({ type: 'feed', badge: 'CLOSED', heartbeatAt: null, heartbeatAgeMs: null, session: 'CLOSED', source: 'mock' }); });
     await waitFor(() => expect(screen.getByTestId('feed-badge').props.accessibilityLabel).toBe('feed:CLOSED'));
     expect(screen.getByText('Market closed. Showing last traded price.')).toBeTruthy();
     expect(screen.queryByTestId('stale-banner')).toBeNull();
@@ -72,7 +72,7 @@ describe('StockScreen', () => {
 describe('StockScreen depth staleness', () => {
   it('greys depth and warns when the snapshot is over 60 s old in a live session', async () => {
     const d = detail();
-    d.quote!.depth!.asOf = new Date(Date.now() - 120_000).toISOString();
+    d.quote!.depth!.asOf = new Date(Date.parse(d.quote!.serverTime) - 120_000).toISOString(); // 2 min old on the server clock
     const { wrapper } = setup(d);
     await render(<StockScreen instrumentKey="NSE:RELIANCE" />, { wrapper });
     await act(() => { liveFeed(); });
@@ -104,6 +104,15 @@ describe('HomeScreen', () => {
     expect(screen.getByText("Add your holdings to see today's P&L here.")).toBeTruthy();
     await waitFor(() => expect(screen.getByTestId('market-status').props.accessibilityLabel).toBe('Market open'));
     expect(screen.getByTestId('feed-badge').props.accessibilityLabel).toBe('feed:LIVE');
+    // a mover card with rows carries source + as-of
+    expect(within(screen.getByTestId('movers-gainers')).getByTestId('quote-meta').props.children).toMatch(/^Source: mock:synthetic-replay, as of /);
+  });
+
+  it('flags an unverified holiday list next to the market badge', async () => {
+    const { wrapper } = setup({ movers, status: { status: 'OPEN', istTime: '', at: '', source: '', stamp: '', asOf: '', holidaysVerified: false } });
+    await render(<HomeScreen />, { wrapper });
+    await waitFor(() => expect(screen.getByTestId('holidays-unverified')).toBeTruthy());
+    expect(screen.getByText('Holiday list not yet verified')).toBeTruthy();
   });
 
   it('switches to Hindi', async () => {

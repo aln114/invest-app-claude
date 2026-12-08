@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 [[ -f .env ]] && set -a && . ./.env && set +a
 export MARKET_PROVIDER=mock
-export OTP_SENDER="${OTP_SENDER:-dev}"   # explicit dev sender for local mock runs only
+export OTP_SENDER="${OTP_SENDER:-dev}"
+export CORS_ORIGINS="${CORS_ORIGINS:-http://localhost:8081,http://localhost:19006}"   # Expo web dev origins only   # explicit dev sender for local mock runs only
 bash scripts/services-up.sh
 node scripts/migrate.mjs
 pnpm -s build

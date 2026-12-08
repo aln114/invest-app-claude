@@ -5,6 +5,7 @@ import { DemoBanner, FeedBadge, StaleBanner } from '../components/badges';
 import { ChangeText, PriceText, QuoteMeta } from '../components/price';
 import { Card, SectionTitle, StateView } from '../components/ui';
 import { useAsync, useData, useFeedBadge, useNow, useQuote } from '../data/context';
+import { ageMs } from '../data/feedView';
 import type { ChartRange } from '../data/types';
 import { istTime, price, volume } from '../format';
 import { useI18n, type MsgKey } from '../i18n';
@@ -33,7 +34,8 @@ export function StockScreen({ instrumentKey }: { instrumentKey: string }) {
   const inst = detail.state === 'ready' ? detail.data.instrument : null;
   const depth = detail.state === 'ready' ? detail.data.depth : null;
   // A snapshot (not a stream): grey it once older than the stale threshold in a live session.
-  const depthStale = depth !== null && badge !== 'CLOSED' && now - Date.parse(depth.asOf) > (config?.staleAfterSec ?? 60) * 1000;
+  const depthStale = depth !== null && detail.state === 'ready' && badge !== 'CLOSED'
+    && ageMs(depth.asOf, detail.data.serverTime, detail.data.receivedAt, now) > (config?.staleAfterSec ?? 60) * 1000;
 
   return (
     <ScrollView testID="stock" style={{ backgroundColor: c.bg }} contentContainerStyle={st.page}>
@@ -56,8 +58,8 @@ export function StockScreen({ instrumentKey }: { instrumentKey: string }) {
       {candles.state === 'loading' ? <StateView kind="loading" /> : candles.state === 'error' ? <StateView kind="error" onRetry={candles.reload} /> :
         candles.data.candles.length < 2 ? <StateView kind="empty" message={t('stock.chartEmpty')} testID="chart-empty" /> : (
           <>
-            <Suspense fallback={<StateView kind="loading" />}><PriceChart candles={candles.data.candles} mode={mode} up={!q?.change.startsWith('-')} /></Suspense>
-            {candles.data.source && candles.data.asOf ? <QuoteMeta source={candles.data.source} asOf={candles.data.asOf} /> : null}
+            <Suspense fallback={<StateView kind="loading" />}><PriceChart candles={candles.data.candles} mode={mode} up={!q?.change.startsWith('-')} stale={stale} /></Suspense>
+            {candles.data.source && candles.data.asOf ? <QuoteMeta source={candles.data.source} asOf={candles.data.asOf} stale={stale} /> : null}
           </>
         )}
 

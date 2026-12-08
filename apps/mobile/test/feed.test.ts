@@ -33,12 +33,30 @@ describe('QuoteStore + FeedClient', () => {
     jest.useRealTimers();
   });
 
+  it('a replaced socket cannot touch state or spawn reconnects (StrictMode re-run)', () => {
+    jest.useFakeTimers();
+    const s = new QuoteStore();
+    const made: FakeWs[] = [];
+    const f = new FeedClient('ws://x', s, () => { const w = new FakeWs(); made.push(w); return w; });
+    f.connect(); const first = made[0]!; first.readyState = 1;
+    f.close(); f.connect(); // effect cleanup + re-run
+    const second = made[1]!; second.open();
+    first.onclose?.({}); // late close event from the old socket (handlers were detached)
+    first.onmessage?.({ data: JSON.stringify({ type: 'batch', sentAt: '', quotes: [quote({ key: 'NSE:OLD' })] }) });
+    jest.advanceTimersByTime(60_000);
+    expect(made).toHaveLength(2);
+    expect(s.feed.connected).toBe(true);
+    expect(s.get('NSE:OLD')).toBeUndefined();
+    f.close();
+    jest.useRealTimers();
+  });
+
   it('applies batches and feed messages', () => {
     const s = new QuoteStore();
     const f = new FeedClient('ws://x', s, () => new FakeWs());
     f.connect(); FakeWs.last!.open();
     FakeWs.last!.push({ type: 'batch', sentAt: '', quotes: [quote({ key: 'NSE:C', ltp: '9.95' })] });
-    FakeWs.last!.push({ type: 'feed', badge: 'LIVE', heartbeatAt: '2026-12-08T05:00:00.000Z', session: 'OPEN', source: 'mock' });
+    FakeWs.last!.push({ type: 'feed', badge: 'LIVE', heartbeatAt: '2026-12-08T05:00:00.000Z', heartbeatAgeMs: 400, session: 'OPEN', source: 'mock' });
     FakeWs.last!.onmessage?.({ data: 'garbage' });
     expect(s.get('NSE:C')?.ltp).toBe('9.95');
     expect(s.feed).toMatchObject({ serverBadge: 'LIVE', session: 'OPEN', connected: true });

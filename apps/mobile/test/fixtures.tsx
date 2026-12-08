@@ -24,11 +24,11 @@ export class FakeWs {
 }
 
 export interface FakeApiData {
-  config?: AppConfig; status?: MarketStatusResp; movers?: Partial<Record<string, Mover[]>>; quote?: QuoteResp; candles?: CandlesResp; search?: QuoteResp['instrument'][];
+  config?: AppConfig; status?: MarketStatusResp; movers?: Partial<Record<string, Mover[]>>; quote?: Omit<QuoteResp, 'receivedAt'>; candles?: CandlesResp; search?: QuoteResp['instrument'][];
   fail?: Set<string>;
 }
 export const defaultConfig: AppConfig = { displayName: 'invest-app', staleAfterSec: 60, homeIndices: ['IDX:NIFTY 50', 'IDX:SENSEX', 'IDX:NIFTY BANK', 'IDX:NIFTY MIDCAP 100'], locales: ['en', 'hi'], stamp: 'app@x' };
-export const statusOpen: MarketStatusResp = { status: 'OPEN', istTime: '10:30:00', at: '', source: 'config/market_calendar.yaml', stamp: 'market_calendar@x', asOf: '' };
+export const statusOpen: MarketStatusResp = { status: 'OPEN', istTime: '10:30:00', at: '', source: 'config/market_calendar.yaml', stamp: 'market_calendar@x', asOf: '', holidaysVerified: true };
 
 export function fakeApi(d: FakeApiData): ApiClient {
   const f = (name: string, v: unknown) => (d.fail?.has(name) ? Promise.reject(new Error(name)) : Promise.resolve(v));
@@ -36,7 +36,7 @@ export function fakeApi(d: FakeApiData): ApiClient {
     appConfig: () => f('config', d.config ?? defaultConfig),
     marketStatus: () => f('status', d.status ?? statusOpen),
     movers: (type: string) => f('movers', { type, items: d.movers?.[type] ?? [], asOf: '' }),
-    quote: () => f('quote', d.quote),
+    quote: () => f('quote', d.quote ? { ...d.quote, receivedAt: Date.now() } : d.quote),
     candles: () => f('candles', d.candles ?? { key: 'x', range: '1D', candles: [], source: null, asOf: null }),
     fundamentals: () => f('fund', { available: false, reason: 'no_vendor' }),
     search: () => f('search', { items: d.search ?? [] }),

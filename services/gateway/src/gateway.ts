@@ -196,7 +196,7 @@ export class Gateway {
     const watched = new Set<string>();
     for (const c of this.#clients) c.keys.forEach((k) => watched.add(k));
     this.#o.metrics.staleSymbols.set(f.badge === 'DELAYED' ? watched.size : 0);
-    const m: ServerMsg = { type: 'feed', badge: f.badge, heartbeatAt: st.heartbeatAt ?? null, session: f.session, source: st.provider ?? 'unknown' };
+    const m: ServerMsg = { type: 'feed', badge: f.badge, heartbeatAt: st.heartbeatAt ?? null, heartbeatAgeMs: f.heartbeatAgeSec === null ? null : Math.round(f.heartbeatAgeSec * 1000), session: f.session, source: st.provider ?? 'unknown' };
     if (only) this.#send(only, m);
     else for (const c of this.#clients) this.#send(c.ws, m);
   }

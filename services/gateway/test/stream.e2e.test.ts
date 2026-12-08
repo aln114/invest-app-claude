@@ -76,6 +76,9 @@ describe('stream path e2e (mock replay, 10x)', () => {
     // feed badge: replay clock is inside market hours and heartbeats are fresh
     const feed = msgs.map((x) => x.m).filter((m) => m.type === 'feed');
     expect(feed.at(-1)).toMatchObject({ type: 'feed', badge: 'LIVE', source: 'mock' });
+    const last = feed.at(-1) as Extract<ServerMsg, { type: 'feed' }>;
+    expect(last.heartbeatAgeMs).toBeGreaterThanOrEqual(0);
+    expect(last.heartbeatAgeMs).toBeLessThan(5000);
   });
 
   it('unsubscribed symbols are not delivered', async () => {

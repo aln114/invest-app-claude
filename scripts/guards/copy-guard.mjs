@@ -1,5 +1,6 @@
 // Copy guard: no banned promotional/advice words in any UI or notification string (en + hi).
-// Scans: apps/**/src (code + i18n JSON), services/*/src (push/email copy), packages/*/src.
+// Scans: apps/** (code, i18n JSON, and rendered-screen .snap snapshots), services/*/src (push/email
+// copy), packages/*/src.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { walk, rel, readYaml, rootArg } from './lib.mjs';
@@ -11,7 +12,7 @@ const en = cfg.en.map((w) => new RegExp(`(^|[^a-z])${norm(w).replace(/[.*+?^${}(
 const hi = cfg.hi.map((w) => norm(w));
 
 const files = [
-  ...walk(join(root, 'apps'), ['.ts', '.tsx', '.json']),
+  ...walk(join(root, 'apps'), ['.ts', '.tsx', '.json', '.snap']),
   ...walk(join(root, 'services'), ['.ts', '.json']).filter((f) => f.includes('/src/')),
   ...walk(join(root, 'packages'), ['.ts', '.json']).filter((f) => f.includes('/src/')),
 ].filter((f) => !f.endsWith('package.json') && !f.endsWith('tsconfig.json'));

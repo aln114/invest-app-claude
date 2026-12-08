@@ -158,3 +158,21 @@ D-032 | 2026-12-08 | Depth is a snapshot, not a stream (mock and broker REST). |
 depth every 5 s for user-watched equities; the app greys depth and warns when its as-of is older
 than stale_after_seconds during a live session (hard rule: >60 s stale -> greyed). Chart colour
 follows the day's change, not the first/last candle in the window. | Hide depth.
+
+D-033 | 2026-12-08 | M1 fresh-eyes review: 2 blockers, 10 should-fix, 4 nits. | Fixed: source +
+as-of on every mover card (oldest value shown); compliance snapshots for Home/Stock/Search in
+en/hi x light/dark, scanned by the copy guard (.snap); 52-week range extends on breakouts;
+session OHLC resets on the IST date of the market clock; feed socket race (stale handlers
+detached); staleness is clock-skew safe (server-measured heartbeat age + local elapsed; depth age
+uses API serverTime); unverified holiday list shown next to the badge; charts/sparklines greyed
+when stale; movers skip bad cache entries and de-duplicate NSE/BSE listings; 1D candle query uses
+a ts range, trailing windows aligned to buckets; candle writer single-flight with re-queue on
+failure; CORS off unless CORS_ORIGINS lists origins; Muhurat pre-open label; useAsync ignores
+out-of-order responses. Accepted as-is: tick-to-screen is a renderer commit, not a device paint
+(device measurement needs Detox/simulators, M7); /market/status polls every 15 s while the feed
+session updates every 1 s.
+
+D-034 | 2026-12-08 | Quarterly results, shareholding, corporate actions and news have no source.
+| Shown as "Not available yet" (no_vendor) on the Stock screen. ESCALATION: a licensed
+fundamentals/corporate-actions/news vendor is needed; corporate actions block M3 automatic
+split/bonus adjustment (manual entry possible meanwhile). | Scraping (licence risk).

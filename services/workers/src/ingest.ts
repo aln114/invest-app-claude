@@ -4,6 +4,7 @@
  */
 import type { Redis } from 'ioredis';
 import { Money } from '@app/domain';
+import { istDate } from '@app/config';
 import type { Logger, Metrics } from '@app/observability';
 import { RK, type FeedStatus, type MarketDataProvider, type StreamHandle, type Tick, type TickMsg } from '@app/provider';
 
@@ -33,7 +34,7 @@ export interface IngestOptions {
   onTickHook?: (t: Tick) => void;
 }
 
-interface SessionState { prevClose: string; open: string | null; high: string | null; low: string | null; week52High: string | null; week52Low: string | null }
+interface SessionState { day: string; prevClose: string; open: string | null; high: string | null; low: string | null; week52High: string | null; week52Low: string | null }
 const hi = (a: string | null, b: string) => (a === null || Money.of(b).gt(Money.of(a)) ? b : a);
 const lo = (a: string | null, b: string) => (a === null || Money.of(b).lt(Money.of(a)) ? b : a);
 
@@ -126,7 +127,7 @@ export class Ingest {
   async #snapshot(keys: string[]) {
     const res = await Promise.allSettled(keys.map(async (key) => {
       const q = await this.#o.provider.getQuote(key);
-      const st: SessionState = { prevClose: q.prevClose, open: q.open, high: q.high, low: q.low, week52High: q.week52High, week52Low: q.week52Low };
+      const st: SessionState = { day: this.#sessionDay(), prevClose: q.prevClose, open: q.open, high: q.high, low: q.low, week52High: q.week52High, week52Low: q.week52Low };
       this.#session.set(key, st);
       if (q.depth) await this.#o.redis.set(RK.depth(key), JSON.stringify({ ...q.depth, source: q.source, asOf: q.asOf }));
       await this.#publish({ key, ltp: q.ltp, change: q.change, volume: q.volume, bid: q.depth?.bids[0]?.price ?? null, ask: q.depth?.asks[0]?.price ?? null, ...st, source: q.source, asOf: q.asOf, ingestTs: Date.now(), snapshot: true });
@@ -134,6 +135,8 @@ export class Ingest {
     const failed = res.filter((r) => r.status === 'rejected').length;
     if (failed) this.#o.log.warn({ event: 'snapshot_partial', count: failed }, 'some snapshots failed');
   }
+
+  #sessionDay(): string { return istDate(this.#o.marketClock?.() ?? new Date()); }
 
   async #refreshDepth() {
     const keys = [...this.#watched].filter((k) => !k.startsWith('IDX:'));
@@ -149,13 +152,17 @@ export class Ingest {
     this.#o.onTickHook?.(t);
     const prevClose = Money.of(t.ltp).minus(Money.of(t.change)).toCanonicalString();
     let st = this.#session.get(t.key);
-    if (!st || !Money.of(st.prevClose).equals(Money.of(prevClose))) {
-      // first tick, or a new session (prev close moved): restart the day's OHLC from this trade
-      st = { prevClose, open: t.ltp, high: t.ltp, low: t.ltp, week52High: st?.week52High ?? null, week52Low: st?.week52Low ?? null };
+    const day = this.#sessionDay();
+    if (!st || st.day !== day || !Money.of(st.prevClose).equals(Money.of(prevClose))) {
+      // first tick, or a new session (IST date of the market clock changed, or prev close moved)
+      st = { day, prevClose, open: t.ltp, high: t.ltp, low: t.ltp, week52High: st?.week52High ?? null, week52Low: st?.week52Low ?? null };
       this.#session.set(t.key, st);
     } else {
       st.open ??= t.ltp; st.high = hi(st.high, t.ltp); st.low = lo(st.low, t.ltp);
     }
+    // a trade outside the stored 52-week range extends it (breakout days)
+    if (st.week52High !== null) st.week52High = hi(st.week52High, t.ltp);
+    if (st.week52Low !== null) st.week52Low = lo(st.week52Low, t.ltp);
     await this.#publish({ key: t.key, ltp: t.ltp, change: t.change, volume: t.volume, bid: t.bid, ask: t.ask, ...st, source: t.source, asOf: t.asOf, ingestTs: Date.now() });
   }
 

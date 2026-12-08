@@ -25,7 +25,7 @@ export class ApiClient {
   appConfig() { return this.get<AppConfig>('/app-config'); }
   marketStatus() { return this.get<MarketStatusResp>('/market/status'); }
   movers(type: MoverType, limit = 5) { return this.get<{ type: MoverType; items: Mover[]; asOf: string }>(`/market/movers?type=${type}&limit=${limit}`); }
-  quote(key: string) { return this.get<QuoteResp>(`/quotes/${encodeURIComponent(key)}`); }
+  async quote(key: string): Promise<QuoteResp> { return { ...(await this.get<Omit<QuoteResp, 'receivedAt'>>(`/quotes/${encodeURIComponent(key)}`)), receivedAt: Date.now() }; }
   candles(key: string, range: ChartRange) { return this.get<CandlesResp>(`/candles/${encodeURIComponent(key)}?range=${range}`); }
   fundamentals(key: string) { return this.get<FundamentalsResp>(`/instruments/${encodeURIComponent(key)}/fundamentals`); }
   search(q: string, limit = 20) { return this.get<{ items: Instrument[] }>(`/instruments?q=${encodeURIComponent(q)}&limit=${limit}`); }

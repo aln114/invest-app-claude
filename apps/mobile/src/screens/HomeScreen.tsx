@@ -4,6 +4,7 @@ import { Sparkline } from '../components/charts';
 import { DemoBanner, FeedBadge, MarketStatusBadge, StaleBanner } from '../components/badges';
 import { ChangeText, PriceText, QuoteMeta } from '../components/price';
 import { Card, SectionTitle, StateView } from '../components/ui';
+import { useSyncExternalStore } from 'react';
 import { useAsync, useData, useFeedBadge, useMarketStatus, useQuote } from '../data/context';
 import type { Mover, MoverType } from '../data/types';
 import { istTime } from '../format';
@@ -64,7 +65,7 @@ function IndexTile({ k, stale, onPress }: { k: string; stale: boolean; onPress: 
         <>
           <PriceText ltp={q.ltp} index stale={stale} style={{ fontSize: 17, fontWeight: '500' }} />
           <ChangeText change={q.change} prevClose={q.prevClose} index stale={stale} size={12} />
-          {spark.state === 'ready' ? <Sparkline closes={spark.data.candles.map((x) => x.close)} up={!q.change.startsWith('-')} /> : null}
+          {spark.state === 'ready' ? <Sparkline closes={spark.data.candles.map((x) => x.close)} up={!q.change.startsWith('-')} stale={stale} /> : null}
           <QuoteMeta source={q.source} asOf={q.asOf} stale={stale} />
         </>
       ) : <StateView kind="loading" />}
@@ -73,16 +74,26 @@ function IndexTile({ k, stale, onPress }: { k: string; stale: boolean; onPress: 
 }
 
 function MoverSection({ type, title, stale, onOpen }: { type: MoverType; title: string; stale: boolean; onOpen: (k: string) => void }) {
-  const { api } = useData();
+  const { api, store } = useData();
   const { t } = useI18n();
   const r = useAsync(() => api.movers(type, 5), [api, type], 5_000);
+  const items = r.state === 'ready' ? r.data.items : [];
+  // One source + as-of line per card: the OLDEST value currently shown (conservative).
+  const oldest = useSyncExternalStore(store.subscribe, () => items.reduce<string | null>((min, m) => {
+    const live = store.get(m.key);
+    const asOf = live && live.asOf >= m.asOf ? live.asOf : m.asOf;
+    return min === null || asOf < min ? asOf : min;
+  }, null));
   return (
     <View testID={`movers-${type}`}>
       <SectionTitle>{title}</SectionTitle>
       <Card>
         {r.state === 'loading' ? <StateView kind="loading" /> : r.state === 'error' ? <StateView kind="error" onRetry={r.reload} /> :
           r.data.items.length === 0 ? <StateView kind="empty" message={t('home.noMovers')} /> :
-            r.data.items.map((m) => <MoverRow key={m.key} m={m} stale={stale} onPress={() => onOpen(m.key)} />)}
+            <>
+              {r.data.items.map((m) => <MoverRow key={m.key} m={m} stale={stale} onPress={() => onOpen(m.key)} />)}
+              {oldest ? <QuoteMeta source={r.data.items[0]!.source} asOf={oldest} stale={stale} /> : null}
+            </>}
       </Card>
     </View>
   );

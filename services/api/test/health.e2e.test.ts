@@ -50,6 +50,10 @@ describe('metrics + instruments', () => {
   it('/metrics is not served on the public API port', async () => {
     expect((await get('/metrics')).status).toBe(404);
   });
+  it('no CORS for browsers unless CORS_ORIGINS lists them', async () => {
+    const r = await fetch(`${base}/app-config`, { headers: { origin: 'https://evil.example' } });
+    expect(r.headers.get('access-control-allow-origin')).toBeNull();
+  });
   it('repeated query params are a 400, not a 500', async () => {
     expect((await get('/instruments?q=a&q=b')).status).toBe(400);
   });

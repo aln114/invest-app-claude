@@ -43,7 +43,8 @@ export async function createApi(d: ApiDeps): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(ApiModule.with(d), { logger: false });
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
-  // The app (Expo web/dev) calls the API from another origin; no cookies are used (bearer tokens).
-  app.enableCors({ origin: true, credentials: false });
+  // Native apps need no CORS. Browser origins (Expo web/dev) must be listed in CORS_ORIGINS; none by default.
+  const origins = (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (origins.length) app.enableCors({ origin: origins, credentials: false });
   return app;
 }

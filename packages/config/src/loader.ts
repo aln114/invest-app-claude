@@ -16,6 +16,8 @@ export interface VersionedValue<T> {
   effective_from: string; // YYYY-MM-DD (IST calendar date)
   source: string;
   value: T;
+  /** false when the file marks this version unverified (e.g. holidays pending a human). */
+  verified: boolean;
   /** `<name>@<effective_from>#<sha256(value)[0..12]>`: stored with every computed result. */
   stamp: string;
 }
@@ -85,7 +87,7 @@ export function loadVersioned<T>(name: string, schema: z.ZodType<T>, opts: { dir
     if (!v.source) throw new Error(`${name}.yaml version ${i}: source is required`);
     const value = schema.parse(v.value);
     const hash = createHash('sha256').update(JSON.stringify(v.value)).digest('hex').slice(0, 12);
-    return { name, effective_from: ef, source: v.source, value, stamp: `${name}@${ef}#${hash}` };
+    return { name, effective_from: ef, source: v.source, value, verified: v.verified !== false, stamp: `${name}@${ef}#${hash}` };
   });
   for (let i = 1; i < versions.length; i++) {
     if (versions[i]!.effective_from <= versions[i - 1]!.effective_from) throw new Error(`${name}.yaml: effective_from must be strictly ascending`);

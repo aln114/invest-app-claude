@@ -54,10 +54,13 @@ export type Async<T> = { state: 'loading' } | { state: 'ready'; data: T } | { st
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], refreshMs?: number): Async<T> & { reload: () => void } {
   const [s, setS] = useState<Async<T>>({ state: 'loading' });
   const fnRef = useRef(fn);
+  const seq = useRef(0);
   fnRef.current = fn;
   const run = useCallback(() => {
     let alive = true;
-    fnRef.current().then((data) => { if (alive) setS({ state: 'ready', data }); }).catch((error: unknown) => { if (alive) setS((p) => (p.state === 'ready' ? p : { state: 'error', error: error as Error })); });
+    const mine = ++seq.current; // a slower, older request must not overwrite a newer one
+    const ok = () => alive && mine === seq.current;
+    fnRef.current().then((data) => { if (ok()) setS({ state: 'ready', data }); }).catch((error: unknown) => { if (ok()) setS((p) => (p.state === 'ready' ? p : { state: 'error', error: error as Error })); });
     return () => { alive = false; };
   }, deps);
   useEffect(() => {

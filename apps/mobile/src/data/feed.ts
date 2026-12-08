@@ -14,7 +14,7 @@ export interface StoredQuote extends WireQuote { receivedAt: number }
 
 export class QuoteStore {
   #quotes = new Map<string, StoredQuote>();
-  #feed: FeedState = { serverBadge: null, session: null, heartbeatAt: null, lastMessageAt: null, connected: false };
+  #feed: FeedState = { serverBadge: null, session: null, heartbeatAt: null, heartbeatAgeMs: null, feedReceivedAt: null, lastMessageAt: null, connected: false };
   #listeners = new Set<() => void>();
 
   subscribe = (l: () => void) => { this.#listeners.add(l); return () => { this.#listeners.delete(l); }; };
@@ -51,16 +51,21 @@ export class FeedClient {
 
   connect() {
     this.#closed = false;
+    if (this.#timer) { clearTimeout(this.#timer); this.#timer = null; }
+    this.#detach();
     const ws = this.makeWs(this.url);
     this.#ws = ws;
+    // Every handler ignores events from a socket that is no longer the current one.
     ws.onopen = () => {
+      if (this.#ws !== ws) return;
       this.#attempt = 0;
       this.store.setFeed({ connected: true, lastMessageAt: Date.now() });
       const keys = [...this.#refs.keys()];
       if (keys.length) this.#send({ op: 'sub', keys });
     };
-    ws.onmessage = (e) => this.#onMessage(String(e.data));
+    ws.onmessage = (e) => { if (this.#ws === ws) this.#onMessage(String(e.data)); };
     ws.onclose = () => {
+      if (this.#ws !== ws) return;
       this.store.setFeed({ connected: false });
       if (!this.#closed) this.#scheduleReconnect();
     };
@@ -69,8 +74,17 @@ export class FeedClient {
 
   close() {
     this.#closed = true;
-    if (this.#timer) clearTimeout(this.#timer);
-    this.#ws?.close();
+    if (this.#timer) { clearTimeout(this.#timer); this.#timer = null; }
+    this.#detach();
+    this.store.setFeed({ connected: false });
+  }
+
+  #detach() {
+    const old = this.#ws;
+    this.#ws = null;
+    if (!old) return;
+    old.onopen = null; old.onmessage = null; old.onclose = null; old.onerror = null;
+    try { old.close(); } catch { /* already closed */ }
   }
 
   #scheduleReconnect() {
@@ -85,7 +99,7 @@ export class FeedClient {
     try { m = JSON.parse(raw) as ServerMsg; } catch { return; }
     const now = Date.now();
     if (m.type === 'batch') { this.store.applyQuotes(m.quotes, now); this.store.setFeed({ lastMessageAt: now }); }
-    else if (m.type === 'feed') this.store.setFeed({ serverBadge: m.badge, session: m.session, heartbeatAt: m.heartbeatAt, lastMessageAt: now });
+    else if (m.type === 'feed') this.store.setFeed({ serverBadge: m.badge, session: m.session, heartbeatAt: m.heartbeatAt, heartbeatAgeMs: m.heartbeatAgeMs, feedReceivedAt: now, lastMessageAt: now });
   }
 
   /** Ref-counted: returns an unsubscribe function. */
