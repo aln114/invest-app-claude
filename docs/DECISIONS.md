@@ -147,3 +147,14 @@ Detox/device e2e (needs simulators; not available in CI here).
 D-030 | 2026-12-08 | RN Testing Library v14 (async render/fireEvent) and jest-expo; app tests run
 in the gate (`pnpm --filter @app/mobile test` / `test:e2e`); the e2e launcher lives in
 test/mobile-e2e (it needs Node/pg, which the client-import guard forbids under apps/). | -
+
+D-031 | 2026-12-08 | Victory Native 44 depends on the renamed `react-native-skia` 2.15, while Expo
+SDK 58 bundles `@shopify/react-native-skia` 2.14: two native Skia libraries in one app. | Pinned
+victory-native 42.0.1 (peer @shopify/react-native-skia >=2.6 <3) and a workspace override to
+Skia 2.14.0. The chart is lazy-loaded so web can load CanvasKit first (src/skiaReady.web.ts). |
+Upgrade Skia past Expo's bundled version (unsupported native module mismatch).
+
+D-032 | 2026-12-08 | Depth is a snapshot, not a stream (mock and broker REST). | Ingest refreshes
+depth every 5 s for user-watched equities; the app greys depth and warns when its as-of is older
+than stale_after_seconds during a live session (hard rule: >60 s stale -> greyed). Chart colour
+follows the day's change, not the first/last candle in the window. | Hide depth.

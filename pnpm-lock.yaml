@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@shopify/react-native-skia': 2.14.0
+
 importers:
 
   .:
@@ -57,7 +60,7 @@ importers:
         specifier: workspace:*
         version: link:../../packages/domain
       '@shopify/react-native-skia':
-        specifier: ^2.14.0
+        specifier: 2.14.0
         version: 2.14.0(react-native-reanimated@4.7.1(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       expo:
         specifier: ~58.1.1
@@ -105,9 +108,12 @@ importers:
         specifier: ~0.21.4
         version: 0.21.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       victory-native:
-        specifier: ^44.0.0
-        version: 44.0.0(6d6dfabe48e2be450378dbfb976d598e)
+        specifier: ^42.0.1
+        version: 42.0.1(d957c5868267dfee6a27ef8e04a89fd5)
     devDependencies:
+      '@babel/plugin-transform-dynamic-import':
+        specifier: ^8.1.5
+        version: 8.1.5(@babel/core@7.29.17)
       '@testing-library/react-native':
         specifier: ^14.1.1
         version: 14.1.1(jest@30.5.2(@types/node@22.20.7))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)(test-renderer@1.3.0(@types/react@19.3.3)(react@19.3.0))
@@ -344,6 +350,12 @@ packages:
     resolution: {integrity: sha512-pdztM6tDPJu52CYy07frAD1XpDAvndtxPhPyehcarNv5Pyq5hutWmTVXd0XIPaI749vUIJ+vxG6KYWoVExn+lg==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-plugin-utils@8.1.5':
+    resolution: {integrity: sha512-X3E0eEi4cxf7qho5pHWZcfbLOdbky490crz+HUzEKZAIJUrd6ug/4L/5GuFljOEPF46dojslJ6/pdhmrzTfDEw==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+    peerDependencies:
+      '@babel/core': ^8.0.0
+
   '@babel/helper-remap-async-to-generator@7.29.17':
     resolution: {integrity: sha512-F9ozmdIK2VONOv/sGnx7hVvA/bEUHMxSnoeaBN/E3FjZ7PnrUqJx7jnRH8qtqvw4mj37qpex00Fc0Bcu1C4RiQ==}
     engines: {node: '>=6.9.0'}
@@ -558,6 +570,12 @@ packages:
     engines: {node: '>=6.9.0'}
     peerDependencies:
       '@babel/core': ^7.0.0-0
+
+  '@babel/plugin-transform-dynamic-import@8.1.5':
+    resolution: {integrity: sha512-nNuwhvp44ynTGdvn3jfOHsexGL7bZ50NsVgecnrB8njlrFZTgQkG1ynwZ0vTl1iToGV9hrsgtYXNzwTZD8jHdA==}
+    engines: {node: ^22.18.0 || >=24.11.0}
+    peerDependencies:
+      '@babel/core': ^8.0.0
 
   '@babel/plugin-transform-export-namespace-from@7.29.17':
     resolution: {integrity: sha512-lVj1+lRiOm2RC9SVOFJ8gslt5XWJaJofEFdqzDakbEw6ImtmuJqPVcPnJwofPq16o0zTXaRKNdvWmkIy/ASblg==}
@@ -2174,6 +2192,11 @@ packages:
   '@types/range-parser@1.2.7':
     resolution: {integrity: sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==}
 
+  '@types/react-reconciler@0.28.9':
+    resolution: {integrity: sha512-HHM3nxyUZ3zAylX8ZEyrDNd2XZOnQ0D5XfunJF5FLQnZbHHYq4UWvW1QfelQNXv1ICNkwYhfxjwfnqivYB6bFg==}
+    peerDependencies:
+      '@types/react': '*'
+
   '@types/react-reconciler@0.33.1':
     resolution: {integrity: sha512-0kF59ji2mKuHUd5wytHSpmORybMYVerJvq0K10pz9ZFoOlJ3e+w1LBjLshWpCrokeyQOioRodNbO4PH4ddvRfg==}
     peerDependencies:
@@ -2718,9 +2741,6 @@ packages:
   canvaskit-wasm@0.41.0:
     resolution: {integrity: sha512-cnbL02NFB3yOYMF/MtxViZHgD1vh55Pvy+zR8q4JuFvyCPejZP3eClkt2GuZ0S7jOmGMCJXaHBasbMChbR9JZg==}
 
-  canvaskit-wasm@0.41.1:
-    resolution: {integrity: sha512-gO2rNMIE0lOQ8MaarM4qNeq2zZAEknAObKP2XAKidMSAY8P5sURGdFkrx1TSdHuBFqTf5w35JqjuUzjibqkD5g==}
-
   chai@5.3.3:
     resolution: {integrity: sha512-4zNhdJD/iOjSH0A05ea+Ke6MU5mmpQcbQsSOkgdaUMJ9zTlDTD/GYlwohmIE2u0gaxHYiVHEn1Fw9mZ/ktJWgw==}
     engines: {node: '>=18'}
@@ -2901,6 +2921,18 @@ packages:
     resolution: {integrity: sha512-lfab8x0Bj0UO7SNsY8dZSbNIA6ipbkE3X0NG9nqjCu6CfCHZseuDnOSJY7hidKrjpP++i1M2qT+FlAdPKYRilA==}
     engines: {node: '>=12'}
 
+  d3-dispatch@3.0.2:
+    resolution: {integrity: sha512-sAzH4Y4nsLo8eSqw5jKiZt+LU2wZmL/qS+OkxQGjhwazB/D7TY34R/QK1eshfGr7cZEKymKZ/Haem7m+lu98Sg==}
+    engines: {node: '>=12'}
+
+  d3-drag@3.0.1:
+    resolution: {integrity: sha512-OWeoayCq8J69hUIjvL+Mb6Q6Oaj/fyHV5XaXByEUAG+JUjIfTGDnk3qGpcXrD3VmQ3BSV96fcbM6fqq7C0tbPA==}
+    engines: {node: '>=12'}
+
+  d3-ease@3.0.2:
+    resolution: {integrity: sha512-B5znKqRmKROAN4oHWQ50W/qisVjA9GXh2WMsVKdFVp4DxWmcrOsweqgUOUVsv5th96kwaZlokU6SlV4J3gak1w==}
+    engines: {node: '>=12'}
+
   d3-format@3.1.3:
     resolution: {integrity: sha512-+F+/49swqmGuQJmSKnVMIDH/QkEFV5li9QRj0xm/KhyAUBv099O5PrvpQFxBp24PYph17Mnvt9mjKQV0ii0nMA==}
     engines: {node: '>=12'}
@@ -2909,8 +2941,20 @@ packages:
     resolution: {integrity: sha512-IRzGU62DtxhvsnSTWMQIdnoZ6gA+BCWwBon1EJI6SjoN595799b6z/QRBzXfFhE8iupUPp3042yBNo0STPqnzQ==}
     engines: {node: '>=12'}
 
+  d3-path@3.1.1:
+    resolution: {integrity: sha512-jsbgV8zIT38ReB9O7X7gcLndTQRONSqNNd+oGIaTBdUug4r5jFmp0N6RY9R5GWbdUDucn0qoTGyfjapT4tDhcg==}
+    engines: {node: '>=12'}
+
   d3-scale@4.0.3:
     resolution: {integrity: sha512-66cWobCNzcMvlfoaDHCxuIv9TBUWG1BLOWdv9kHHFuCr1JdqAWPvTmsaEYDD5NRMyWZ5+7u0GqiCDfMXMqh3hg==}
+    engines: {node: '>=12'}
+
+  d3-selection@3.0.1:
+    resolution: {integrity: sha512-ODSf35vqCrlCfp7hrm0eZjvOosSXSYLjqvIlhMBV9q9VOx7EBJG6pc+uXBswEZNJgCGJ+qnKYcWutbZDIxe/Xg==}
+    engines: {node: '>=12'}
+
+  d3-shape@3.2.1:
+    resolution: {integrity: sha512-dm2o+lbKdzg9tY7GEag/dB9hcbodLfwkE/DkvqbELJXaMz0yKzWWhZqhbI7CKubukA7HnRyz0avdtvi7EPxPvw==}
     engines: {node: '>=12'}
 
   d3-time-format@4.1.1:
@@ -2919,6 +2963,20 @@ packages:
 
   d3-time@3.1.1:
     resolution: {integrity: sha512-Ze7rjrhMzdeulh0/hjcfFj7XLAHOfowtEMfsoG6DU866HPynQNW7Wfen6hzXcqKTv8XzxvF6Hzr5XD6bMHr2ug==}
+    engines: {node: '>=12'}
+
+  d3-timer@3.0.2:
+    resolution: {integrity: sha512-1Il1aliroVSErrv5aulRBxAY+7+DnaoLIWGd1C6SsBTWDeobWiP/V69vwb8vT6abR1kKwaNe1196pmaQ1fK90A==}
+    engines: {node: '>=12'}
+
+  d3-transition@3.0.2:
+    resolution: {integrity: sha512-RcjCsdFgyFoDB+QXLC5m60ZkTN0k9zH+ovoLlTdJnDS1AbfbcuowiM4pCKSTOclNibS4f4J4cbv2m7O7y8NTOQ==}
+    engines: {node: '>=12'}
+    peerDependencies:
+      d3-selection: 2 - 3
+
+  d3-zoom@3.0.1:
+    resolution: {integrity: sha512-kfjD3BDQu/FOatpZ6JdMSyIoDwTxIpI29ySTI2J5ZlDaH1WbuJGQJ2Q9oJkWTEZEW98j6idezoomSD3Cn2zwiw==}
     engines: {node: '>=12'}
 
   data-urls@5.0.0:
@@ -3724,6 +3782,11 @@ packages:
   iterare@1.2.1:
     resolution: {integrity: sha512-RKYVTCjAnRthyJes037NX/IiqeidgN1xc3j1RjFfECFp28A1GVwK9nA+i0rJPaHqSZwygLzRnFlzUuHFoWWy+Q==}
     engines: {node: '>=6'}
+
+  its-fine@1.2.5:
+    resolution: {integrity: sha512-fXtDA0X0t0eBYAGLVM5YsgJGsJ5jEmqZEPrGbzdf5awjv0xE7nqv3TVnvtUF060Tkes15DbDAKW/I48vsb6SyA==}
+    peerDependencies:
+      react: '>=18.0'
 
   jackspeak@3.4.3:
     resolution: {integrity: sha512-OGlZQpz2yfahA/Rd1Y8Cd9SIEsqvXkLVoSw/cgwhnhFMDbsQFeZYoJJ7bIZBS9BcamUW96asq/npPWugM+RQBw==}
@@ -4791,22 +4854,6 @@ packages:
   react-native-skia-apple-tvos@154.0.0:
     resolution: {integrity: sha512-W06tUa+O3TJTYg5G+Lly/pwxE+2zKsmwJ/23yeR+25zSu7VmfdSz3VqFN3BM0jEioN4ASMm/0cMECocV7vxbMQ==}
 
-  react-native-skia@2.15.7:
-    resolution: {integrity: sha512-Qk/M1WVbwzcJXBJcyEi2BhBX+2EKVag3IgGCIiMo27pGil3OxMuleygiwEcdijkFF9TiC3UsaorqhBsX0JhaSQ==}
-    hasBin: true
-    peerDependencies:
-      react: '>=19.0'
-      react-native: '>=0.78'
-      react-native-reanimated: '>=4.0.0'
-      react-native-worklets: '>=0.7.0'
-    peerDependenciesMeta:
-      react-native:
-        optional: true
-      react-native-reanimated:
-        optional: true
-      react-native-worklets:
-        optional: true
-
   react-native-svg@15.16.0:
     resolution: {integrity: sha512-uh8yktufYeRU3W9Omi8+SPyLF9BVN4JmLflSgc9oOcKkSKk/S5JUmmTjKZq/L8GHfQUtCvcu/W6X4xhEfBBAjQ==}
     peerDependencies:
@@ -5481,15 +5528,14 @@ packages:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
 
-  victory-native@44.0.0:
-    resolution: {integrity: sha512-oOv6yrjnSXOg+M8zET+oz1oT1LebNtgJG+usbF9vMTqQxyI2PVHi2q8GkWw0i0msFABf8zDHz6HO1ARb8IoVNg==}
+  victory-native@42.0.1:
+    resolution: {integrity: sha512-W3dNBMeRtZ8AQGBkV1PrYYKLFSstTy6uulmlJJFch4hvPX/R1xH1VJXzZopK6GGbcq/ejcr8WwntWwhqTo0lzA==}
     peerDependencies:
-      react: '>=19.0'
-      react-native: '>=0.79'
-      react-native-gesture-handler: '>=2.0.0 <4.0.0'
-      react-native-reanimated: '>=4.1.7 <5.0.0'
-      react-native-skia: '>=2.15.5 <3.0.0'
-      react-native-worklets: '>=0.7.0'
+      '@shopify/react-native-skia': 2.14.0
+      react: '*'
+      react-native: '*'
+      react-native-gesture-handler: '>=2.0.0'
+      react-native-reanimated: '>=3.19.1'
 
   vite-node@3.2.4:
     resolution: {integrity: sha512-EbKSKh+bh1E1IFxeO0pg1n4dvoOTt0UDiXMd/qn++r98+jPO1xtJilvXldeuQ8giIB5IkpjCgMleHMNEsGH6pg==}
@@ -5848,6 +5894,10 @@ snapshots:
 
   '@babel/helper-plugin-utils@7.29.17': {}
 
+  '@babel/helper-plugin-utils@8.1.5(@babel/core@7.29.17)':
+    dependencies:
+      '@babel/core': 7.29.17
+
   '@babel/helper-remap-async-to-generator@7.29.17(@babel/core@7.29.17)':
     dependencies:
       '@babel/core': 7.29.17
@@ -6078,6 +6128,11 @@ snapshots:
       '@babel/traverse': 7.29.17
     transitivePeerDependencies:
       - supports-color
+
+  '@babel/plugin-transform-dynamic-import@8.1.5(@babel/core@7.29.17)':
+    dependencies:
+      '@babel/core': 7.29.17
+      '@babel/helper-plugin-utils': 8.1.5(@babel/core@7.29.17)
 
   '@babel/plugin-transform-export-namespace-from@7.29.17(@babel/core@7.29.17)':
     dependencies:
@@ -7888,6 +7943,10 @@ snapshots:
 
   '@types/range-parser@1.2.7': {}
 
+  '@types/react-reconciler@0.28.9(@types/react@19.3.3)':
+    dependencies:
+      '@types/react': 19.3.3
+
   '@types/react-reconciler@0.33.1(@types/react@19.3.3)':
     dependencies:
       '@types/react': 19.3.3
@@ -8505,10 +8564,6 @@ snapshots:
     dependencies:
       '@webgpu/types': 0.1.21
 
-  canvaskit-wasm@0.41.1:
-    dependencies:
-      '@webgpu/types': 0.1.21
-
   chai@5.3.3:
     dependencies:
       assertion-error: 2.0.1
@@ -8682,11 +8737,22 @@ snapshots:
 
   d3-color@3.1.1: {}
 
+  d3-dispatch@3.0.2: {}
+
+  d3-drag@3.0.1:
+    dependencies:
+      d3-dispatch: 3.0.2
+      d3-selection: 3.0.1
+
+  d3-ease@3.0.2: {}
+
   d3-format@3.1.3: {}
 
   d3-interpolate@3.0.2:
     dependencies:
       d3-color: 3.1.1
+
+  d3-path@3.1.1: {}
 
   d3-scale@4.0.3:
     dependencies:
@@ -8696,6 +8762,12 @@ snapshots:
       d3-time: 3.1.1
       d3-time-format: 4.1.1
 
+  d3-selection@3.0.1: {}
+
+  d3-shape@3.2.1:
+    dependencies:
+      d3-path: 3.1.1
+
   d3-time-format@4.1.1:
     dependencies:
       d3-time: 3.1.1
@@ -8703,6 +8775,25 @@ snapshots:
   d3-time@3.1.1:
     dependencies:
       d3-array: 3.2.5
+
+  d3-timer@3.0.2: {}
+
+  d3-transition@3.0.2(d3-selection@3.0.1):
+    dependencies:
+      d3-color: 3.1.1
+      d3-dispatch: 3.0.2
+      d3-ease: 3.0.2
+      d3-interpolate: 3.0.2
+      d3-selection: 3.0.1
+      d3-timer: 3.0.2
+
+  d3-zoom@3.0.1:
+    dependencies:
+      d3-dispatch: 3.0.2
+      d3-drag: 3.0.1
+      d3-interpolate: 3.0.2
+      d3-selection: 3.0.1
+      d3-transition: 3.0.2(d3-selection@3.0.1)
 
   data-urls@5.0.0:
     dependencies:
@@ -9559,6 +9650,13 @@ snapshots:
       istanbul-lib-report: 3.0.1
 
   iterare@1.2.1: {}
+
+  its-fine@1.2.5(@types/react@19.3.3)(react@19.3.0):
+    dependencies:
+      '@types/react-reconciler': 0.28.9(@types/react@19.3.3)
+      react: 19.3.0
+    transitivePeerDependencies:
+      - '@types/react'
 
   jackspeak@3.4.3:
     dependencies:
@@ -11037,20 +11135,6 @@ snapshots:
 
   react-native-skia-apple-tvos@154.0.0: {}
 
-  react-native-skia@2.15.7(react-native-reanimated@4.7.1(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
-    dependencies:
-      canvaskit-wasm: 0.41.1
-      react: 19.3.0
-      react-native-skia-android: 154.0.0
-      react-native-skia-apple-ios: 154.0.0
-      react-native-skia-apple-macos: 154.0.0
-      react-native-skia-apple-tvos: 154.0.0
-      react-reconciler: 0.31.0(react@19.3.0)
-    optionalDependencies:
-      react-native: 0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)
-      react-native-reanimated: 4.7.1(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
-      react-native-worklets: 0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
-
   react-native-svg@15.16.0(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0):
     dependencies:
       css-select: 5.2.2
@@ -11784,15 +11868,20 @@ snapshots:
 
   vary@1.1.2: {}
 
-  victory-native@44.0.0(6d6dfabe48e2be450378dbfb976d598e):
+  victory-native@42.0.1(d957c5868267dfee6a27ef8e04a89fd5):
     dependencies:
+      '@shopify/react-native-skia': 2.14.0(react-native-reanimated@4.7.1(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       d3-scale: 4.0.3
+      d3-shape: 3.2.1
+      d3-zoom: 3.0.1
+      its-fine: 1.2.5(@types/react@19.3.3)(react@19.3.0)
       react: 19.3.0
+      react-fast-compare: 3.2.4
       react-native: 0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0)
       react-native-gesture-handler: 3.3.0(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       react-native-reanimated: 4.7.1(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
-      react-native-skia: 2.15.7(react-native-reanimated@4.7.1(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native-worklets@0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
-      react-native-worklets: 0.13.2(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(react-native@0.88.1(@babel/core@7.29.17)(@react-native/metro-config@0.88.2(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
+    transitivePeerDependencies:
+      - '@types/react'
 
   vite-node@3.2.4(@types/node@22.20.7)(lightningcss@1.33.0)(terser@5.51.4)(yaml@2.9.1):
     dependencies:

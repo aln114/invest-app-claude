@@ -56,5 +56,6 @@
   "stock.candle": "Candle",
   "stock.closedNote": "Market closed. Showing last traded price.",
   "search.noResults": "No matches for \"{q}\"",
-  "search.hint": "Type a stock, ETF or index name or symbol"
+  "search.hint": "Type a stock, ETF or index name or symbol",
+  "stock.depthStale": "Depth may be outdated: last update was over a minute ago."
 }

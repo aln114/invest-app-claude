@@ -22,10 +22,10 @@ const url = process.env.TEST_REDIS_URL!;
 const redis = new Redis(url);
 const subs = [new Redis(url), new Redis(url)];
 const now = new Date('2026-12-08T05:00:00Z');
-let app: INestApplication; let base = ''; let ingest: Ingest;
+let app: INestApplication; let base = ''; let ingest: Ingest; let sch: ManualScheduler;
 type Mover = WireQuote & { name: string };
 interface Movers { items: Mover[] }
-interface QuoteResp { instrument: { key: string; name: string }; quote: WireQuote; depth: { bids: unknown[]; source: string } }
+interface QuoteResp { instrument: { key: string; name: string }; quote: WireQuote; depth: { bids: unknown[]; source: string; asOf: string } }
 interface Candles { candles: { ts: string }[]; source: string | null }
 interface Search { items: { key: string }[] }
 interface Status { status: string; orderEntry?: boolean; source: string; stamp: string }
@@ -33,12 +33,12 @@ const get = async <T = Record<string, unknown>>(p: string) => { const r = await 
 
 beforeAll(async () => {
   await redis.flushdb();
-  const sch = new ManualScheduler();
+  sch = new ManualScheduler();
   const provider = new MockProvider({ scheduler: sch, speed: 100, startAtSec: 3600 });
   await syncInstruments(pool, provider);
   const universe = (await provider.getInstruments()).map((i) => i.key);
   await backfillCandles(pool, provider, ['NSE:RELIANCE'], quiet);
-  ingest = new Ingest({ provider, redis: subs[0]!, redisSub: subs[1]!, log: quiet, pinned: universe, marketClock: () => provider.replayTime });
+  ingest = new Ingest({ provider, redis: subs[0]!, redisSub: subs[1]!, log: quiet, pinned: universe, marketClock: () => provider.replayTime, depthRefreshMs: 200 });
   await ingest.start();
   sch.advance(20_000);
   await new Promise((r) => setTimeout(r, 500));
@@ -74,6 +74,16 @@ describe('movers, quotes, candles, search', () => {
     expect(r.depth.bids).toHaveLength(5);
     expect(r.depth.source).toBe('mock:synthetic-replay');
     expect((await get(`/quotes/${encodeURIComponent('NSE:NOPE')}`)).status).toBe(400);
+  });
+
+  it('depth snapshots refresh for symbols users are watching', async () => {
+    const before = (await get<QuoteResp>(`/quotes/${encodeURIComponent('NSE:TCS')}`)).body.depth.asOf;
+    await redis.hset(RK.watchRefcount, 'NSE:TCS', '1');
+    await redis.publish(RK.watchChanged, '1');
+    sch.advance(30_000);
+    await new Promise((r) => setTimeout(r, 800));
+    const after = (await get<QuoteResp>(`/quotes/${encodeURIComponent('NSE:TCS')}`)).body.depth.asOf;
+    expect(after > before).toBe(true);
   });
 
   it('candles: 1D is 1-minute bars of the latest session; 1W is bucketed; bad range 400', async () => {

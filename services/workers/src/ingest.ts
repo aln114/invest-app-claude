@@ -27,6 +27,8 @@ export interface IngestOptions {
   marketClock?: () => Date;
   /** Always include these keys (home index tiles; whole universe for the mock, D-027). */
   pinned?: string[];
+  /** Depth snapshot refresh interval for user-watched equities (default 5 s). */
+  depthRefreshMs?: number;
   /** Called for every delivered tick (candle aggregation). */
   onTickHook?: (t: Tick) => void;
 }
@@ -42,6 +44,8 @@ export class Ingest {
   #lastStatus: FeedStatus | null = null;
   #everConnected = false;
   #clockTimer: NodeJS.Timeout | null = null;
+  #depthTimer: NodeJS.Timeout | null = null;
+  #watched = new Set<string>();
 
   constructor(o: IngestOptions) { this.#o = o; }
 
@@ -67,11 +71,14 @@ export class Ingest {
     redisSub.on('message', (ch) => { if (ch === RK.watchChanged) this.#safe('refresh_keys', this.#refreshKeys()); });
     await this.#writeClock();
     this.#clockTimer = setInterval(() => { this.#safe('clock', this.#writeClock()); }, 1000);
+    // Depth is a snapshot: refresh it for symbols users are watching (detail screens).
+    this.#depthTimer = setInterval(() => { this.#safe('depth', this.#refreshDepth()); }, this.#o.depthRefreshMs ?? 5000);
     this.#o.log.info({ event: 'ingest_started', provider: provider.id, count: this.#keys.size }, 'ingest started');
   }
 
   async stop(): Promise<void> {
     if (this.#clockTimer) clearInterval(this.#clockTimer);
+    if (this.#depthTimer) clearInterval(this.#depthTimer);
     this.#stream?.close();
     await this.#o.redisSub.unsubscribe(RK.watchChanged);
   }
@@ -85,7 +92,9 @@ export class Ingest {
 
   async #refreshKeys() {
     const ref = await this.#o.redis.hgetall(RK.watchRefcount);
-    const next = new Set([...(this.#o.pinned ?? []), ...Object.entries(ref).filter(([k, n]) => Number.parseInt(n, 10) > 0 && this.#known.has(k)).map(([k]) => k)]);
+    const watched = Object.entries(ref).filter(([k, n]) => Number.parseInt(n, 10) > 0 && this.#known.has(k)).map(([k]) => k);
+    this.#watched = new Set(watched);
+    const next = new Set([...(this.#o.pinned ?? []), ...watched]);
     const added = [...next].filter((k) => !this.#keys.has(k));
     this.#keys = next;
     this.#stream?.setSymbols([...next]);
@@ -124,6 +133,14 @@ export class Ingest {
     }));
     const failed = res.filter((r) => r.status === 'rejected').length;
     if (failed) this.#o.log.warn({ event: 'snapshot_partial', count: failed }, 'some snapshots failed');
+  }
+
+  async #refreshDepth() {
+    const keys = [...this.#watched].filter((k) => !k.startsWith('IDX:'));
+    await Promise.allSettled(keys.map(async (key) => {
+      const q = await this.#o.provider.getQuote(key);
+      if (q.depth) await this.#o.redis.set(RK.depth(key), JSON.stringify({ ...q.depth, source: q.source, asOf: q.asOf }));
+    }));
   }
 
   async #onTick(t: Tick) {

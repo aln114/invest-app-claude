@@ -69,6 +69,26 @@ describe('StockScreen', () => {
   });
 });
 
+describe('StockScreen depth staleness', () => {
+  it('greys depth and warns when the snapshot is over 60 s old in a live session', async () => {
+    const d = detail();
+    d.quote!.depth!.asOf = new Date(Date.now() - 120_000).toISOString();
+    const { wrapper } = setup(d);
+    await render(<StockScreen instrumentKey="NSE:RELIANCE" />, { wrapper });
+    await act(() => { liveFeed(); });
+    await waitFor(() => expect(screen.getByTestId('depth-stale')).toBeTruthy(), { timeout: 2500 });
+    expect(screen.getByText('₹1,719.95').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ color: themes.light.stale })]));
+  });
+
+  it('fresh depth is not flagged', async () => {
+    const { wrapper } = setup(detail());
+    await render(<StockScreen instrumentKey="NSE:RELIANCE" />, { wrapper });
+    await act(() => { liveFeed(); });
+    await waitFor(() => expect(screen.getByTestId('depth')).toBeTruthy());
+    expect(screen.queryByTestId('depth-stale')).toBeNull();
+  });
+});
+
 describe('HomeScreen', () => {
   const movers = { gainers: [{ ...quote({ key: 'NSE:TCS', change: '30.00', prevClose: '3000.00', ltp: '3030.00' }), name: 'Tata Consultancy Services', symbol: 'TCS' }] };
 

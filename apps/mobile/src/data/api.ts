@@ -6,7 +6,12 @@ export class ApiError extends Error {
 }
 
 export class ApiClient {
-  constructor(private readonly baseUrl: string, private readonly fetchImpl: typeof fetch = fetch) {}
+  // Browsers throw "Illegal invocation" if fetch is called with `this` other than the global
+  // object, so never call it as a method of this class.
+  private readonly fetchImpl: (url: string) => Promise<Response>;
+  constructor(private readonly baseUrl: string, fetchImpl?: (url: string) => Promise<Response>) {
+    this.fetchImpl = fetchImpl ?? ((url) => globalThis.fetch(url));
+  }
 
   private async get<T>(path: string): Promise<T> {
     const r = await this.fetchImpl(`${this.baseUrl}${path}`);

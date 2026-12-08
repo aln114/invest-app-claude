@@ -39,6 +39,9 @@
     "onlyBuiltDependencies": [
       "@swc/core",
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "@shopify/react-native-skia": "2.14.0"
+    }
   }
 }

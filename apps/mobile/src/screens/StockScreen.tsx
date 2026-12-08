@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ModeToggle, PriceChart, RangePicker } from '../components/charts';
+import { ModeToggle, RangePicker } from '../components/charts';
 import { DemoBanner, FeedBadge, StaleBanner } from '../components/badges';
 import { ChangeText, PriceText, QuoteMeta } from '../components/price';
 import { Card, SectionTitle, StateView } from '../components/ui';
-import { useAsync, useData, useFeedBadge, useQuote } from '../data/context';
+import { useAsync, useData, useFeedBadge, useNow, useQuote } from '../data/context';
 import type { ChartRange } from '../data/types';
 import { istTime, price, volume } from '../format';
 import { useI18n, type MsgKey } from '../i18n';
 import { space, useTheme } from '../theme';
 
+const PriceChart = lazy(() => import('../components/PriceChart'));
+
 export function StockScreen({ instrumentKey }: { instrumentKey: string }) {
   const c = useTheme();
   const { t } = useI18n();
-  const { api, store } = useData();
+  const { api, store, config } = useData();
+  const now = useNow(1000);
   const badge = useFeedBadge();
   const stale = badge === 'DELAYED';
   const q = useQuote(instrumentKey);
@@ -29,6 +32,8 @@ export function StockScreen({ instrumentKey }: { instrumentKey: string }) {
   if (detail.state === 'error' && !q) return <StateView kind="error" onRetry={detail.reload} />;
   const inst = detail.state === 'ready' ? detail.data.instrument : null;
   const depth = detail.state === 'ready' ? detail.data.depth : null;
+  // A snapshot (not a stream): grey it once older than the stale threshold in a live session.
+  const depthStale = depth !== null && badge !== 'CLOSED' && now - Date.parse(depth.asOf) > (config?.staleAfterSec ?? 60) * 1000;
 
   return (
     <ScrollView testID="stock" style={{ backgroundColor: c.bg }} contentContainerStyle={st.page}>
@@ -51,7 +56,7 @@ export function StockScreen({ instrumentKey }: { instrumentKey: string }) {
       {candles.state === 'loading' ? <StateView kind="loading" /> : candles.state === 'error' ? <StateView kind="error" onRetry={candles.reload} /> :
         candles.data.candles.length < 2 ? <StateView kind="empty" message={t('stock.chartEmpty')} testID="chart-empty" /> : (
           <>
-            <PriceChart candles={candles.data.candles} mode={mode} />
+            <Suspense fallback={<StateView kind="loading" />}><PriceChart candles={candles.data.candles} mode={mode} up={!q?.change.startsWith('-')} /></Suspense>
             {candles.data.source && candles.data.asOf ? <QuoteMeta source={candles.data.source} asOf={candles.data.asOf} /> : null}
           </>
         )}
@@ -80,11 +85,12 @@ export function StockScreen({ instrumentKey }: { instrumentKey: string }) {
                 </View>
                 {depth.bids.map((b, i) => (
                   <View key={i} style={st.depthRow}>
-                    <Text style={[st.depthCell, { color: c.gain }]}>{price(b.price)}</Text><Text style={[st.depthCell, { color: c.text }]}>{b.qty}</Text>
-                    <Text style={[st.depthCell, { color: c.loss }]}>{depth.asks[i] ? price(depth.asks[i].price) : '—'}</Text><Text style={[st.depthCell, { color: c.text }]}>{depth.asks[i]?.qty ?? '—'}</Text>
+                    <Text style={[st.depthCell, { color: depthStale ? c.stale : c.gain }]}>{price(b.price)}</Text><Text style={[st.depthCell, { color: depthStale ? c.stale : c.text }]}>{b.qty}</Text>
+                    <Text style={[st.depthCell, { color: depthStale ? c.stale : c.loss }]}>{depth.asks[i] ? price(depth.asks[i].price) : '—'}</Text><Text style={[st.depthCell, { color: depthStale ? c.stale : c.text }]}>{depth.asks[i]?.qty ?? '—'}</Text>
                   </View>
                 ))}
-                <QuoteMeta source={depth.source} asOf={depth.asOf} stale={stale} />
+                {depthStale ? <Text testID="depth-stale" style={{ color: c.warnText, marginTop: space.sm }}>{t('stock.depthStale')}</Text> : null}
+                <QuoteMeta source={depth.source} asOf={depth.asOf} stale={stale || depthStale} />
               </>
             ) : <Text style={{ color: c.muted }}>{t('stock.depthUnavailable')}</Text>}
           </Card>
